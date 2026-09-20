@@ -36,7 +36,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <head>
         {/* SaaS typography — Space Grotesk for display, Inter for body */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

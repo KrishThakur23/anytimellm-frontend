@@ -49,7 +49,7 @@ export default function Sidebar({
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-[#F8FAFC] border-r border-slate-200">
-      <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col relative z-10">
+      <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col relative z-10" data-lenis-prevent>
         {/* Workspace Identity */}
         <div className="p-6 pb-2">
           <div className="flex items-center gap-3 mb-6">

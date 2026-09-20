@@ -76,7 +76,7 @@ export default function DashboardShell({
         </header>
 
         {/* Scrollable Center Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-8 relative custom-scrollbar">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-8 relative custom-scrollbar" data-lenis-prevent>
           <ErrorBanner message={error} onDismiss={onDismissError} />
           <div className="max-w-5xl mx-auto w-full">
             {children}

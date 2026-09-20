@@ -1,10 +1,18 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
 export default function LenisProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
   useEffect(() => {
+    // Disable smooth scrolling on dashboard/app routes where nested containers scroll
+    if (pathname?.startsWith("/dashboard") || pathname?.startsWith("/sandbox")) {
+      return;
+    }
+
     // Check for reduced motion
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -20,18 +28,20 @@ export default function LenisProvider({ children }: { children: React.ReactNode 
         infinite: false,
       });
 
+      let animId: number;
       function raf(time: number) {
         lenis.raf(time);
-        requestAnimationFrame(raf);
+        animId = requestAnimationFrame(raf);
       }
 
-      requestAnimationFrame(raf);
+      animId = requestAnimationFrame(raf);
 
       return () => {
+        cancelAnimationFrame(animId);
         lenis.destroy();
       };
     }
-  }, []);
+  }, [pathname]);
 
   return <>{children}</>;
 }
