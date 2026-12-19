@@ -16,7 +16,7 @@ export default function FounderStory() {
                 <span className="text-4xl text-white">👋</span>
               </div>
               <div className="absolute -bottom-3 -right-3 bg-emerald-100 border border-emerald-200 text-emerald-700 text-sm font-bold px-2 py-1 uppercase tracking-widest rounded-md shadow-sm">
-                Founder
+                Creators
               </div>
             </div>
           </div>
@@ -38,7 +38,7 @@ export default function FounderStory() {
 
             <div className="pt-4 border-t border-slate-200/60 mt-6 flex items-center justify-between">
               <div>
-                <div className="font-bold text-slate-900 text-sm">Aditya & The Team</div>
+                <div className="font-bold text-slate-900 text-sm">The AnytimeLLM Team</div>
                 <div className="text-[11px] text-slate-500 font-mono tracking-wider">BUILDING FOR MAIN STREET</div>
               </div>
 

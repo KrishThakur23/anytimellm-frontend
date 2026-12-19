@@ -26,8 +26,7 @@ export default function DocsPage() {
           <div className="bg-slate-50 border border-slate-200 p-6 rounded-2xl space-y-3">
             <h4 className="font-display text-sm font-bold text-slate-800 tracking-tight">Core requirements before starting:</h4>
             <ul className="list-disc pl-5 space-y-2 text-sm text-slate-600 font-medium leading-relaxed">
-              <li>A Meta Developer Account (free to create).</li>
-              <li>A phone number that can receive SMS verification codes (cannot have an active WhatsApp app installed).</li>
+              <li>A phone with WhatsApp or WhatsApp Business, signed in to your business number.</li>
               <li>Your inventory list or menu in CSV, PDF, or text format.</li>
             </ul>
           </div>
@@ -42,25 +41,32 @@ export default function DocsPage() {
         <div className="space-y-6">
           <h2 className="font-display text-3xl font-bold text-slate-900 tracking-tight">Connecting WhatsApp</h2>
           <p className="font-body text-base text-slate-600 leading-relaxed font-medium">
-            We link to WhatsApp using the official Meta Cloud API. This ensures fast message delivery and absolute compliance with Meta's terms of service.
+            You link WhatsApp by scanning a QR code, the same way you open WhatsApp Web. There is no developer account to create, and you can keep using WhatsApp on your phone.
           </p>
           
           <h3 className="font-display text-xl font-bold text-slate-800 mt-6 tracking-tight">Step-by-step setup:</h3>
           <ol className="list-decimal pl-5 space-y-4 text-sm text-slate-600 font-medium leading-relaxed">
             <li>
-              <strong>Configure WhatsApp Developer Credentials:</strong> Go to the Integrations tab in your AnytimeLLM Dashboard, and locate your unique Webhook Verification Token.
+              <strong>Get a QR code:</strong> Open Settings in your AnytimeLLM dashboard and choose Show QR code.
             </li>
             <li>
-              <strong>Register webhook on Meta Portal:</strong> Add your Webhook URL and Verification Token in your Meta Developer App settings under the WhatsApp product configuration.
+              <strong>Open Linked devices on your phone:</strong> In WhatsApp, tap the three dots on Android or go to Settings on iPhone, then choose Linked devices and Link a device.
             </li>
             <li>
-              <strong>Subscribe to messages:</strong> Check the box for <code>messages</code> in the webhook subscription field. This triggers AnytimeLLM to process every incoming conversation immediately.
+              <strong>Scan the code:</strong> Within a few seconds your assistant starts answering new messages. Group chats are ignored, and past chats are not imported.
             </li>
           </ol>
 
           <div className="bg-amber-50 border border-amber-200 p-6 rounded-2xl text-amber-900 text-sm font-medium leading-relaxed">
-            <strong>Note:</strong> Make sure your WhatsApp Business Account has a valid payment method configured in the Meta Business Suite to avoid conversation delivery limits.
+            <strong>Before you link:</strong> Use a business number, because everyone who messages it can get an AI reply. Linked devices is not WhatsApp&apos;s official business API. WhatsApp does not approve automated use of it and can restrict or ban a number, so don&apos;t link one you can&apos;t afford to lose.
           </div>
+
+          <h3 className="font-display text-xl font-bold text-slate-800 mt-6 tracking-tight">Good to know:</h3>
+          <ul className="list-disc pl-5 space-y-2 text-sm text-slate-600 font-medium leading-relaxed">
+            <li>Reply from your phone and the AI stays out of that chat for an hour. Reply from Live Chats and it stays out until you resume it.</li>
+            <li>The AI can&apos;t read voice messages or photos without a caption. They appear in Live Chats for you to answer.</li>
+            <li>Open WhatsApp on that phone at least once every 14 days, or WhatsApp unlinks its devices.</li>
+          </ul>
         </div>
       ),
     },

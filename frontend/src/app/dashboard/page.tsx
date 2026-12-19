@@ -15,11 +15,13 @@ import CatalogTab from "@/components/catalog/CatalogTab";
 import PlaygroundTab from "@/components/playground/PlaygroundTab";
 import IntegrationsTab from "@/components/integrations/IntegrationsTab";
 import OrdersTab from "@/components/orders/OrdersTab";
+import CalendarTab from "@/components/calendar/CalendarTab";
+import LeadsTab from "@/components/leads/LeadsTab";
 import ChatsTab from "@/components/chats/ChatsTab";
 import AnalyticsTab from "@/components/analytics/AnalyticsTab";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 
-type Tab = "overview" | "ingest" | "catalog" | "playground" | "integrations" | "orders" | "chats" | "analytics";
+type Tab = "overview" | "ingest" | "catalog" | "playground" | "integrations" | "orders" | "calendar" | "leads" | "chats" | "analytics";
 
 export default function Dashboard() {
   const router = useRouter();
@@ -306,13 +308,17 @@ export default function Dashboard() {
   const handleUpdateOrderStatus = async (orderId: string, status: 'pending' | 'confirmed' | 'cancelled') => {
     if (!activeBusiness) return;
     setUpdatingOrderId(orderId);
+    setError(null);
     try {
-      await api.updateOrderStatus(activeBusiness.id, orderId, status);
+      const updated = await api.updateOrderStatus(activeBusiness.id, orderId, status);
+      if (updated.notification_error) {
+        setError(`Order ${status}, but the customer wasn't told on WhatsApp. ${updated.notification_error}`);
+      }
       const ordersData = await api.getOrders(activeBusiness.id, ordersPage, 10);
       setOrders(ordersData.items);
       setOrdersTotal(ordersData.total);
     } catch (err) {
-      setError("Failed to update order status.");
+      setError(err instanceof Error ? err.message : "Failed to update order status.");
     } finally {
       setUpdatingOrderId(null);
     }
@@ -334,6 +340,7 @@ export default function Dashboard() {
 
   const handleSendManualReply = async (conversationId: string, content: string) => {
     if (!activeBusiness) return;
+    setError(null);
     try {
       const newMsg = await api.sendChatMessage(activeBusiness.id, conversationId, content);
       setChats(prevChats => prevChats.map(c => {
@@ -348,7 +355,7 @@ export default function Dashboard() {
         return c;
       }));
     } catch (err) {
-      setError("Failed to send manual reply.");
+      setError(err instanceof Error ? err.message : "Failed to send manual reply.");
       throw err;
     }
   };
@@ -439,6 +446,16 @@ export default function Dashboard() {
       if (statsData) setStats(statsData);
     } catch (err: any) {
       setError(err.message || "Failed to delete document.");
+    }
+  };
+
+  const handleShareDocument = async (documentId: string, isShared: boolean) => {
+    if (!activeBusiness) return;
+    try {
+      const updated = await api.shareDocument(activeBusiness.id, documentId, isShared);
+      setDocuments(prev => prev.map(d => d.id === documentId ? updated : d));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't change whether customers can get this file.");
     }
   };
 
@@ -583,6 +600,7 @@ export default function Dashboard() {
             handleFileUpload={handleFileUpload}
             handleCrawlUrl={handleCrawlUrl}
             onDeleteDocument={handleDeleteDocument}
+            onShareDocument={handleShareDocument}
             onRefresh={fetchBusinessData}
             page={documentsPage}
             total={documentsTotal}
@@ -625,7 +643,6 @@ export default function Dashboard() {
         {tab === "integrations" && (
           <IntegrationsTab
             activeBusiness={activeBusiness}
-            copyToClipboard={copyToClipboard}
             onUpdateBusiness={(biz) => setActiveBusiness(biz)}
           />
         )}
@@ -642,6 +659,8 @@ export default function Dashboard() {
             onPageChange={fetchOrdersPage}
           />
         )}
+        {tab === "calendar" && <CalendarTab businessId={activeBusiness.id} />}
+        {tab === "leads" && <LeadsTab />}
         {tab === "chats" && activeBusiness && (
           <ChatsTab
             businessId={activeBusiness.id}

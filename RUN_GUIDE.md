@@ -1,8 +1,8 @@
 # AnytimeLLM System Run Guide & Walkthrough
 
-AnytimeLLM is a multi-tenant business customer service agent system. It parses client documents (PDFs, text, web scrapes), registers catalogs (menus, items), and runs a LangGraph RAG agent using Google Gemini. It interfaces with clients via a Web Chat widget or the Meta WhatsApp Cloud API.
+AnytimeLLM is a multi-tenant business customer service agent system. It parses client documents (PDFs, text, web scrapes), registers catalogs (menus, items), and runs a LangGraph RAG agent using Google Gemini. It talks to customers through a web chat widget or a WhatsApp number linked by QR code.
 
-This walkthrough outlines how to set up, configure, and run the backend API server, database container, and Next.js frontend application.
+This walkthrough outlines how to set up, configure, and run the backend API server, database, Next.js frontend, and the WhatsApp gateway.
 
 ---
 
@@ -15,8 +15,8 @@ This walkthrough outlines how to set up, configure, and run the backend API serv
                                        | HTTP / JSON
                                        v
 +-----------------------+      +-------+-------------+      +-------------------+
-|  Meta WhatsApp Cloud  +----->|  FastAPI Backend    |<---->|  Google Gemini    |
-|  API Webhook / Chat   |      +---+-------------+---+      |  LangGraph Agent  |
+|   WhatsApp Gateway    |<---->|  FastAPI Backend    |<---->|  Google Gemini    |
+|  (linked by QR code)  |      +---+-------------+---+      |  LangGraph Agent  |
 +-----------------------+          |             |          +-------------------+
                                    | SQLAlchemy  | Pinecone / Mock
                                    v             v
@@ -36,11 +36,12 @@ To enable local testing without immediately requiring API keys:
 ## 🛠️ Step-by-Step Execution Guide
 
 Follow these steps to run AnytimeLLM locally on your Windows machine.
+Clone both repositories side by side. Start each terminal in their shared parent directory.
 
 ### 📋 Prerequisites
 Make sure you have the following ready on your machine or cloud account:
 - **Supabase Account** (with a provisioned PostgreSQL database)
-- **Node.js** (v18.0.0+ or v20.0.0+ recommended)
+- **Node.js** v22.9+
 - **Python 3.10+**
 
 ---
@@ -61,7 +62,7 @@ Instead of running a local PostgreSQL container, the AnytimeLLM system connects 
 
 1. Navigate to the backend directory:
    ```powershell
-   cd backend
+   cd anytimellm-backend/backend
    ```
 2. Copy the template `.env.example` file to `.env`:
    * **PowerShell**:
@@ -76,6 +77,7 @@ Instead of running a local PostgreSQL container, the AnytimeLLM system connects 
    * **Database Config**: Set `DATABASE_URL` to the connection URI copied from Supabase in Step 1.
    * **Google Gemini API Key**: Insert your API key as `GEMINI_API_KEY`. If left blank, mock chatbot responses will be used.
    * **Pinecone API Key**: Paste your `PINECONE_API_KEY` and define your index name as `PINECONE_INDEX_NAME`. Note that if using Gemini Embeddings, your Pinecone index must be created with **768 dimensions** (using cosine or dot product distance).
+   * **WhatsApp Gateway Token**: Set `WHATSAPP_GATEWAY_TOKEN` to a long random value. Step 5 uses the same one. If left blank, everything works except WhatsApp.
 
 ---
 
@@ -128,12 +130,12 @@ Instead of running a local PostgreSQL container, the AnytimeLLM system connects 
 1. Open a new terminal window (keep the backend server running).
 2. Navigate to the frontend directory:
    ```powershell
-   cd frontend
+   cd anytimellm-frontend/frontend
    ```
 3. **Install Node Packages**:
    Install all dependencies listed in the frontend package configuration:
    ```powershell
-   npm install
+   npm ci
    ```
 4. **Configure Frontend Environment Variable (Optional)**:
    By default, the frontend requests `http://localhost:8000` as the backend endpoint. If your backend is running on a different port or host, create a `.env.local` file inside the `frontend` folder and specify:
@@ -150,9 +152,26 @@ Instead of running a local PostgreSQL container, the AnytimeLLM system connects 
 
 ---
 
+### Step 5: Run the WhatsApp Gateway
+
+This small service holds the WhatsApp links. The backend talks to it, and nothing else should.
+
+1. Open a third terminal window and navigate to the gateway directory:
+   ```powershell
+   cd anytimellm-backend/whatsapp-gateway
+   npm ci
+   ```
+2. Copy `.env.example` to `.env`, and set `WHATSAPP_GATEWAY_TOKEN` to the same value as in `backend/.env`.
+3. Start it:
+   ```powershell
+   npm start
+   ```
+
+---
+
 ## 🧪 Verifying System Functionality
 
-Once both servers are running:
+Once the servers are running:
 1. **Tenant Registration**: In the web UI, register a new client business tenant.
 2. **Catalog Management**: Add structural services or items (e.g. products, dental procedures, cleaning packages) with categories and pricing.
 3. **Knowledge Ingestion**: Upload a text document/PDF or supply a website URL to crawl. The backend will parse the content, split it into chunks, and vector-index it (using Pinecone or mock local database).
@@ -164,17 +183,30 @@ Once both servers are running:
 
 ---
 
-## 🛡️ WhatsApp Webhook Configuration
+## 📱 Linking WhatsApp
 
-If deploying WhatsApp integration:
-1. Meta Cloud API webhooks route incoming messages to the backend webhook router `/api/webhook/whatsapp`.
-2. To test webhooks locally:
-   * Set up a tunnel tool like [ngrok](https://ngrok.com/):
-     ```bash
-     ngrok http 8000
-     ```
-   * Set the webhook endpoint in the Meta App Dashboard to `https://<YOUR_NGROK_SUBDOMAIN>.ngrok-free.app/api/webhook/whatsapp`.
-   * Provide the `META_WA_VERIFY_TOKEN` configured in your `.env` for WhatsApp authentication verify step.
+No developer account, webhook or tunnel is needed, so this works from your laptop as well.
 
+1. In the dashboard, open **Settings** and choose **Show QR code**.
+2. On the phone, open WhatsApp and go to **Linked devices** -> **Link a device**, then scan the code.
+3. Send a message to that number from another phone. It appears in **Live Chats** with the AI's reply.
 
-nice.nahhnoo
+Good to know:
+- **This is not WhatsApp's official API.** It uses the open-source [Baileys](https://github.com/WhiskeySockets/Baileys) library to act as a linked device. WhatsApp does not approve automated use of it and can restrict or ban a number. Test with a spare number first.
+- **Set `GEMINI_API_KEY` first.** Without an AI key, customers get placeholder replies from the built-in mock.
+- **Use a business number.** Everyone who messages it can get an AI reply. Groups are ignored, and past chats are not imported.
+- Replying from the phone pauses the AI in that chat for an hour. Replying from Live Chats pauses it until you resume it.
+- If messages stop and the gateway logs `"code":405`, WhatsApp no longer accepts this version. Restart the gateway, and update `baileys` if that doesn't help.
+
+### Running the gateway in production
+- **Keep it running.** It holds an open connection for each linked number, so it needs an always-on server, not a serverless platform such as Vercel.
+- **Run exactly one copy.** Two copies would keep disconnecting each other.
+- **Keep `DATA_DIR` on a disk that survives deploys**, or every business has to scan again. Treat it like a password store: anyone with those files can read and send messages as the linked numbers.
+- **Keep it private.** Set `HOST` and `BACKEND_URL` so that it and the backend reach each other over a private network, and don't give it a public address.
+
+### Tests
+```bash
+(cd anytimellm-backend/whatsapp-gateway && npm test)
+(cd anytimellm-backend/backend && python -m unittest discover -s tests -t .)
+(cd anytimellm-frontend/frontend && npm run build)
+```

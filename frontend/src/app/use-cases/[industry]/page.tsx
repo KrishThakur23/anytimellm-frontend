@@ -13,13 +13,9 @@ export async function generateStaticParams() {
   }));
 }
 
-export default async function IndustryPage({
-  params,
-}: {
-  params: Promise<{ industry: string }>;
-}) {
-  const resolvedParams = await params; // ✅ Awaited the Promise first!
-  const data = getIndustry(resolvedParams.industry);
+export default async function IndustryPage({ params }: { params: Promise<{ industry: string }> }) {
+  const { industry } = await params;
+  const data = getIndustry(industry);
 
   if (!data) {
     notFound();

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Conversation } from "@/lib/api";
+import { displayPhone } from "@/lib/contact";
 
 interface ChatsTabProps {
   businessId: string;
@@ -115,7 +116,7 @@ export default function ChatsTab({
             Start a New Conversation
           </h3>
           <p className="font-body text-xs text-slate-500 mb-6">
-            Initiate contact with a customer using Meta Cloud API. If this is a new number, ensure you have whitelisted it or send an approved template.
+            Sends a WhatsApp message from your linked number. The AI stays out of this chat until you resume it.
           </p>
 
           <form onSubmit={handleInitiateChat} className="space-y-4">
@@ -125,7 +126,7 @@ export default function ChatsTab({
               </label>
               <input
                 type="text"
-                placeholder="e.g. 919315549695"
+                placeholder="With country code, e.g. 91 98765 43210"
                 value={newChatPhone}
                 onChange={(e) => setNewChatPhone(e.target.value)}
                 className="w-full bg-slate-50 border border-slate-200 font-body text-sm px-4 py-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500/25 focus:border-purple-500 transition-all duration-300 font-semibold text-slate-800"
@@ -219,7 +220,7 @@ export default function ChatsTab({
             </div>
             <h3 className="font-semibold text-slate-800 text-lg">No conversations resolved yet</h3>
             <p className="text-sm text-slate-500 mt-2 max-w-md leading-relaxed">
-              Link Meta channels in settings to receive customer inquiries. Once connected, customer conversations will populate here.
+              Link your WhatsApp in Settings to receive customer inquiries. Once linked, new conversations will appear here.
             </p>
             <div className="flex items-center gap-3 mt-6">
               <button
@@ -243,7 +244,6 @@ export default function ChatsTab({
   }
 
   const activeChat = chats.find(c => c.id === selectedChatId);
-  const isActiveInstagram = activeChat?.channel === "instagram";
 
   const filteredChats = chats.filter(c => {
     const name = (c.customer_name || "").toLowerCase();
@@ -395,8 +395,7 @@ export default function ChatsTab({
               <div className="divide-y divide-slate-100">
                 {filteredChats.map((c) => {
                   const isSelected = selectedChatId === c.id;
-                  const isInstagram = c.channel === "instagram";
-                  const initials = (c.customer_name || (isInstagram ? "IG" : "WA"))
+                  const initials = (c.customer_name || "WA")
                     .split(" ")
                     .map(n => n[0])
                     .join("")
@@ -428,7 +427,7 @@ export default function ChatsTab({
                       <div className="flex-1 min-w-0 text-left">
                         <div className="flex justify-between items-baseline mb-0.5">
                           <span className="font-semibold text-slate-900 text-sm truncate">
-                            {c.customer_name || (isInstagram ? "Instagram User" : "WhatsApp User")}
+                            {c.customer_name || "WhatsApp User"}
                           </span>
                           <span className="text-[10px] text-slate-400 font-medium shrink-0 ml-1">
                             {c.messages.length > 0
@@ -486,22 +485,16 @@ export default function ChatsTab({
                   </button>
                   <div className="text-left">
                     <h3 className="font-bold text-base text-slate-900">
-                      {activeChat.customer_name || (isActiveInstagram ? "Instagram User" : "WhatsApp User")}
+                      {activeChat.customer_name || "WhatsApp User"}
                     </h3>
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className="text-xs text-slate-500 flex items-center gap-1">
                         <Phone className="w-3 h-3" />
-                        {activeChat.customer_phone?.replace("instagram:", "")}
+                        {displayPhone(activeChat.customer_phone)}
                       </span>
-                      {isActiveInstagram ? (
-                        <span className="text-[10px] font-bold uppercase tracking-wider bg-pink-50 text-pink-600 px-1.5 py-0.5 rounded">
-                          Instagram
-                        </span>
-                      ) : (
-                        <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded">
-                          WhatsApp
-                        </span>
-                      )}
+                      <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded">
+                        WhatsApp
+                      </span>
                     </div>
                   </div>
                 </div>

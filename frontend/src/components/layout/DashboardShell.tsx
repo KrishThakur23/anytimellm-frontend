@@ -7,7 +7,7 @@ import UniversalSearch from "./UniversalSearch";
 import { Bell, UserCircle2, ChevronDown } from "lucide-react";
 import type { Business } from "@/lib/api";
 
-type Tab = "overview" | "ingest" | "catalog" | "playground" | "integrations" | "orders" | "chats" | "analytics";
+type Tab = "overview" | "ingest" | "catalog" | "playground" | "integrations" | "orders" | "calendar" | "leads" | "chats" | "analytics";
 
 interface DashboardShellProps {
   activeBusiness: Business;

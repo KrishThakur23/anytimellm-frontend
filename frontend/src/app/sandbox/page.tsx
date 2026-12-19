@@ -101,7 +101,7 @@ export default function SandboxPage() {
               <div className="space-y-3">
                 <div className="text-slate-500"># Initializing Business Brain Core...</div>
                 <div className="text-emerald-400">[OK] Vector embeddings loaded (42.1ms)</div>
-                <div className="text-emerald-400">[OK] WhatsApp Webhook connected</div>
+                <div className="text-emerald-400">[OK] WhatsApp linked</div>
                 <div className="text-emerald-400">[OK] Memory nodes synchronized</div>
                 <div className="text-slate-500">Waiting for incoming events...</div>
                 <div className="mt-6 flex items-start gap-3">

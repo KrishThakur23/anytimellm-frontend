@@ -70,9 +70,9 @@ export default function SecurityPage() {
           <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center mb-6">
             <Shield className="w-6 h-6 text-emerald-600" />
           </div>
-          <h3 className="font-display text-xl font-bold text-slate-900 mb-3">WhatsApp Meta API Compliance</h3>
+          <h3 className="font-display text-xl font-bold text-slate-900 mb-3">Your WhatsApp Login</h3>
           <p className="text-slate-600 leading-relaxed text-sm">
-            We integrate directly with the official Meta Cloud API. We enforce strict webhook signature validation to ensure all incoming messages are legitimately from Meta and not malicious actors.
+            You link WhatsApp by scanning a QR code, so you never share a verification code with us. The login is kept apart from your dashboard account and deleted as soon as you unlink.
           </p>
         </div>
 
@@ -87,7 +87,7 @@ export default function SecurityPage() {
               "Enterprise-grade AES-256 Encryption at rest",
               "TLS 1.3 Encryption in transit",
               "Strict Vector Database Partitioning per customer",
-              "Meta Webhook Signature Validation",
+              "WhatsApp logins deleted when you unlink",
               "SSRF Protection for URL Ingestion",
               "Zero Public Model Training Policy",
               "Automated Daily Backups"
