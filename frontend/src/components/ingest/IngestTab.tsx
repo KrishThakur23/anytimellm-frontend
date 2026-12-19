@@ -29,6 +29,7 @@ interface IngestTabProps {
   handleFileUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   handleCrawlUrl: (e: React.FormEvent) => void;
   onDeleteDocument?: (id: string) => void;
+  onShareDocument: (id: string, isShared: boolean) => void;
   onRefresh?: () => void;
   page: number;
   total: number;
@@ -46,6 +47,7 @@ export default function IngestTab({
   handleFileUpload,
   handleCrawlUrl,
   onDeleteDocument,
+  onShareDocument,
   onRefresh,
   page,
   total,
@@ -173,6 +175,17 @@ export default function IngestTab({
                                   {doc.summary}
                                 </p>
                               )}
+                              {doc.file_size != null && (
+                                <label className="mt-2 inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                  <input
+                                    type="checkbox"
+                                    checked={doc.is_shared ?? false}
+                                    onChange={(e) => onShareDocument(doc.id, e.target.checked)}
+                                    className="w-4 h-4 accent-purple-600 cursor-pointer"
+                                  />
+                                  The AI can send this file to customers
+                                </label>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -290,7 +303,7 @@ export default function IngestTab({
               ref={fileInputRef}
               onChange={handleFileUpload}
               className="hidden"
-              accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.docx"
+              accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.docx,.xlsx,.pptx"
             />
             <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-4 transition-colors ${isDragOver ? 'bg-purple-100 text-purple-600' : 'bg-slate-100 text-slate-400 group-hover:bg-purple-50 group-hover:text-purple-500'}`}>
               {uploadingFile ? (

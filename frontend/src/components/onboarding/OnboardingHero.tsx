@@ -267,7 +267,7 @@ export default function OnboardingHero({
         <footer className="onboarding-animate-element flex flex-wrap justify-center gap-x-8 gap-y-4 text-slate-400 text-[9px] font-mono tracking-widest uppercase border-t border-slate-200 pt-8 w-full font-bold">
           <span>JWT ENCRYPTED AUTHENTICATION</span>
           <span>MULTI-TENANT ISOLATED CONSOLE</span>
-          <span>WHATSAPP CLOUD API READY</span>
+          <span>WHATSAPP LINKED BY QR CODE</span>
         </footer>
       </main>
     </div>

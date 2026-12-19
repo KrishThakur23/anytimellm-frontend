@@ -1,5 +1,6 @@
 "use client";
 
+import { BACKEND_URL } from "@/lib/api";
 import React, { useState, useEffect, useRef } from "react";
 import { MessageSquare, X, Send, User, Bot, Sparkles, ChevronDown, Loader2 } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
@@ -14,36 +15,29 @@ export default function GlobalAIAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
-  const [onboardingStage, setOnboardingStage] = useState<"name" | "email" | "done" | "dashboard">("name");
-  const [userName, setUserName] = useState("");
+  const chatId = useRef("");
   const [isLoading, setIsLoading] = useState(false);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const pathname = usePathname();
 
-  // Listen for global custom event to open the chat
-  useEffect(() => {
-    const handleOpenChat = () => setIsOpen(true);
-    window.addEventListener("open-ai-assistant", handleOpenChat);
-    return () => window.removeEventListener("open-ai-assistant", handleOpenChat);
-  }, []);
-
-  // Initialize flow based on auth state
-  useEffect(() => {
+  const openChat = React.useCallback(() => {
     const token = localStorage.getItem("anytimellm-token");
-    if (token) {
-      setOnboardingStage("dashboard");
-      setMessages([
-        { id: "1", sender: "ai", text: "Welcome to your Mission Control. I'm here to help. Should we start by uploading your product catalog or connecting your WhatsApp number?" }
-      ]);
-    } else {
-      setOnboardingStage("name");
-      setMessages([
-        { id: "1", sender: "ai", text: "Hi there. I'm your AnytimeLLM Sales Operator. I'll help you get set up in 2 minutes. First, what should I call you?" }
-      ]);
+    if (!token || token === "chat-onboarding-token") {
+      router.push("/register");
+      return;
     }
-  }, [isOpen]); // Re-evaluate when opened if token changed
+    chatId.current = "Web-" + crypto.randomUUID();
+    setInput("");
+    setMessages([{ id: "1", sender: "ai", text: "Try your business assistant here. What would you like to ask?" }]);
+    setIsOpen(true);
+  }, [router]);
+
+  useEffect(() => {
+    window.addEventListener("open-ai-assistant", openChat);
+    return () => window.removeEventListener("open-ai-assistant", openChat);
+  }, [openChat]);
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -64,73 +58,39 @@ export default function GlobalAIAssistant() {
     setMessages(newMessages);
     setInput("");
 
-    if (onboardingStage === "name") {
-      setTimeout(() => {
-        setUserName(userText);
-        setMessages((prev) => [
-          ...prev,
-          { id: Date.now().toString(), sender: "ai", text: `Nice to meet you, ${userText}! Let's secure your workspace. What's your best email address?` }
-        ]);
-        setOnboardingStage("email");
-      }, 600);
-    } 
-    else if (onboardingStage === "email") {
-      setTimeout(() => {
-        setMessages((prev) => [
-          ...prev,
-          { id: Date.now().toString(), sender: "ai", text: `Perfect. Setting up your workspace now. Hang tight.` }
-        ]);
-        
-        setTimeout(() => {
-          setMessages((prev) => [
-            ...prev,
-            { id: Date.now().toString(), sender: "ai", text: `All done. I've logged you in. Redirecting you to your dashboard.` }
-          ]);
-          
-          setTimeout(() => {
-            localStorage.setItem("anytimellm-token", "chat-onboarding-token");
-            setOnboardingStage("dashboard");
-            router.push("/dashboard");
-          }, 1500);
-        }, 1500);
-      }, 600);
-    }
-    else if (onboardingStage === "dashboard") {
-      setIsLoading(true);
-      try {
-        let businessId = "7d30c138-ebd4-4c14-aea2-e820e89be180"; // Fallback to first DB business
-        const token = localStorage.getItem("anytimellm-token");
-        if (token && token !== "chat-onboarding-token") {
-          try {
-             const payload = JSON.parse(atob(token.split('.')[1]));
-             if (payload.business_id) businessId = payload.business_id;
-          } catch(e) {}
-        }
-        
-        const res = await fetch(`http://localhost:8000/api/chat/${businessId}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            content: userText,
-            customer_phone: "WebUser-1234"
-          })
-        });
-        
-        if (!res.ok) throw new Error("API failed");
-        
-        const data = await res.json();
-        setMessages((prev) => [
-          ...prev,
-          { id: Date.now().toString(), sender: "ai", text: data.content || "Sorry, I couldn't process that." }
-        ]);
-      } catch (error) {
-        setMessages((prev) => [
-          ...prev,
-          { id: Date.now().toString(), sender: "ai", text: "Error connecting to AI server. Please make sure the backend is running." }
-        ]);
-      } finally {
-        setIsLoading(false);
+    const session = chatId.current;
+    setIsLoading(true);
+    try {
+      const businessId = localStorage.getItem("anytimellm-active-business-id");
+      if (!businessId) {
+        router.push("/login");
+        return;
       }
+      const res = await fetch(`${BACKEND_URL}/api/chat/${businessId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: userText,
+          customer_phone: session
+        })
+      });
+
+      if (!res.ok) throw new Error("API failed");
+
+      const data = await res.json();
+      if (session !== chatId.current) return;
+      setMessages((prev) => [
+        ...prev,
+        { id: Date.now().toString(), sender: "ai", text: data.content || "Sorry, I couldn't process that." }
+      ]);
+    } catch {
+      if (session !== chatId.current) return;
+      setMessages((prev) => [
+        ...prev,
+        { id: Date.now().toString(), sender: "ai", text: "Error connecting to AI server. Please make sure the backend is running." }
+      ]);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -153,7 +113,7 @@ export default function GlobalAIAssistant() {
         {/* Helper Tooltip removed as chat is hidden on homepage */}
 
         <button
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={() => isOpen ? setIsOpen(false) : openChat()}
           className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 ${
             isOpen ? "bg-slate-800 text-white rotate-90" : "bg-gradient-to-r from-[#128C7E] to-[#25D366] text-white hover:scale-105"
           }`}
@@ -222,7 +182,7 @@ export default function GlobalAIAssistant() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={onboardingStage === "name" ? "Type your name..." : onboardingStage === "email" ? "Type your email..." : "Type your message..."}
+                placeholder="Type your message..."
                 className="w-full bg-slate-50 border border-slate-200 rounded-full pl-4 pr-12 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#25D366]/50 focus:border-[#25D366] transition-all"
               />
               <button 

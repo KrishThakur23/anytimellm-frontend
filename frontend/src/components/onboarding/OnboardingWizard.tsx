@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useCallback, useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { api } from "@/lib/api";
 import type { Business } from "@/lib/api";
-import { Loader2, Send, UploadCloud, CheckCircle2, QrCode, ArrowRight, Sparkles } from "lucide-react";
+import { Loader2, Send, UploadCloud, ArrowRight, Sparkles } from "lucide-react";
+import WhatsAppLinkCard from "@/components/integrations/WhatsAppLinkCard";
 
 interface OnboardingWizardProps {
   activeBusiness: Business;
@@ -36,7 +37,6 @@ export default function OnboardingWizard({ activeBusiness, onComplete }: Onboard
   // Data Collected
   const [businessName, setBusinessName] = useState(activeBusiness.name || "");
   const [industry, setIndustry] = useState(activeBusiness.business_type || "");
-  const [isQrScanned, setIsQrScanned] = useState(false);
 
   const endOfMessagesRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -51,17 +51,12 @@ export default function OnboardingWizard({ activeBusiness, onComplete }: Onboard
     }
   }, [messages, isTyping]);
 
-  // Auto-scan QR simulation after 4 seconds when in SCAN_QR step
-  useEffect(() => {
-    if (chatStep === "SCAN_QR" && !isQrScanned) {
-      const timer = setTimeout(() => {
-        setIsQrScanned(true);
-        addAgentMessage("Awesome! WhatsApp connected successfully. Your AI agent is now deployed and ready to handle customer inquiries 24/7. Shall we enter your mission control dashboard?", "FINISH");
-        setChatStep("FINISHED");
-      }, 4000);
-      return () => clearTimeout(timer);
-    }
-  }, [chatStep, isQrScanned]);
+  // The WhatsApp card loads after its message and changes height at each step, so keep it in view.
+  const followCard = useCallback((card: HTMLDivElement) => {
+    const observer = new ResizeObserver(() => card.scrollIntoView({ behavior: "smooth", block: "start" }));
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
 
   const addAgentMessage = (text: string, action?: "UPLOAD" | "QR" | "FINISH", delayMs = 1000) => {
     setIsTyping(true);
@@ -69,6 +64,12 @@ export default function OnboardingWizard({ activeBusiness, onComplete }: Onboard
       setMessages(prev => [...prev, { id: Date.now().toString(), sender: "agent", text, action }]);
       setIsTyping(false);
     }, delayMs);
+  };
+
+  const handleWhatsAppLinked = () => {
+    if (chatStep !== "SCAN_QR") return;
+    setChatStep("FINISHED");
+    addAgentMessage("Awesome! WhatsApp is linked. Your AI agent is now deployed and ready to handle customer inquiries 24/7. Shall we enter your mission control dashboard?", "FINISH");
   };
 
   const selectIndustry = (opt: string) => {
@@ -108,7 +109,7 @@ export default function OnboardingWizard({ activeBusiness, onComplete }: Onboard
       await api.uploadFile(activeBusiness.id, file, businessName, industry);
       setLoading(false);
       setChatStep("SCAN_QR");
-      addAgentMessage(`Got it! I've successfully analyzed **${file.name}** and indexed your products into my vector memory.\n\nFinally, let's connect your WhatsApp. Please scan this QR code using the WhatsApp app on your phone (Linked Devices).`, "QR", 1500);
+      addAgentMessage(`Got it! I've successfully analyzed **${file.name}** and indexed your products into my vector memory.\n\nFinally, let's link your WhatsApp. You can also do this later in Settings.`, "QR", 1500);
     } catch (err: any) {
       setLoading(false);
       const errMsg = err.message || "";
@@ -221,25 +222,8 @@ export default function OnboardingWizard({ activeBusiness, onComplete }: Onboard
                   )}
 
                   {msg.action === "QR" && (
-                    <div className="mt-4 p-6 border border-surface-border rounded-xl bg-surface-0 flex flex-col items-center justify-center text-center">
-                      {!isQrScanned ? (
-                        <div className="relative">
-                          <QrCode className="w-32 h-32 text-foreground opacity-50" />
-                          <motion.div
-                            className="absolute top-0 left-0 w-full h-1 bg-emerald-500 shadow-[0_0_15px_#10b981]"
-                            animate={{ y: [0, 128, 0] }}
-                            transition={{ duration: 2.5, repeat: Infinity, ease: "linear" }}
-                          />
-                          <p className="text-base text-slate-500 mt-4">Waiting for scan...</p>
-                        </div>
-                      ) : (
-                        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex flex-col items-center">
-                          <div className="w-16 h-16 bg-emerald-500/10 rounded-full flex items-center justify-center text-emerald-500 mb-2">
-                            <CheckCircle2 className="w-8 h-8" />
-                          </div>
-                          <span className="text-sm font-bold text-emerald-600">WhatsApp Linked</span>
-                        </motion.div>
-                      )}
+                    <div ref={followCard} className="mt-4 p-4 sm:p-6 scroll-mt-6 border border-surface-border rounded-xl bg-surface-0">
+                      <WhatsAppLinkCard onLinked={handleWhatsAppLinked} />
                     </div>
                   )}
 
@@ -323,7 +307,7 @@ export default function OnboardingWizard({ activeBusiness, onComplete }: Onboard
               disabled={loading}
               className="text-slate-400 hover:text-slate-600 text-sm font-mono uppercase tracking-wider transition-colors"
             >
-              Skip Onboarding
+              {chatStep === "SCAN_QR" ? "Link WhatsApp Later" : "Skip Onboarding"}
             </button>
           </div>
         </div>

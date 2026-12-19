@@ -234,7 +234,7 @@ export default function CareersPage() {
                     Fast-Track Your Application
                   </p>
                   <p className="text-[15px] text-slate-600 leading-relaxed mb-6">
-                    Want to stand out? Send a 1-minute intro explaining why you're a perfect fit directly to our founder's WhatsApp.
+                    Want to stand out? Send a 1-minute intro explaining why you're a perfect fit directly to our creators on WhatsApp.
                   </p>
                   <a 
                     href="https://wa.me/919315549695?text=Hi! I just applied for the role and wanted to introduce myself."

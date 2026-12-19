@@ -130,7 +130,7 @@ export default function PricingSection() {
                 "Automatic catalog sync & updates",
                 "Advanced analytics dashboard",
                 "Hinglish / Multilingual AI agent",
-                "Active WhatsApp Cloud API connection"
+                "Live WhatsApp connection by QR code"
               ].map((feat, idx) => (
                 <li key={idx} className="flex items-start gap-3">
                   <div className="w-4 h-4 rounded-full border border-[#25D366]/20 bg-[#25D366]/10 flex items-center justify-center shrink-0 mt-0.5">

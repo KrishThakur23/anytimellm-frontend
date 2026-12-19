@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { Loader2, RefreshCw, ShoppingBag, MoreHorizontal, Check, X, Clock, AlertCircle, TrendingUp, Sparkles } from "lucide-react";
+import { Loader2, RefreshCw, ShoppingBag, MoreHorizontal, CalendarDays, Check, X, Clock, AlertCircle, TrendingUp, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Order } from "@/lib/api";
+import { displayPhone } from "@/lib/contact";
 
 interface OrdersTabProps {
   orders: Order[];
@@ -186,7 +187,7 @@ export default function OrdersTab({
                             {order.customer_name || "Guest User"}
                           </span>
                           <span className="text-xs text-slate-500 font-medium">
-                            {order.customer_phone || "No Phone"}
+                            {displayPhone(order.customer_phone) || "No Phone"}
                           </span>
                         </div>
                       </td>
@@ -196,6 +197,12 @@ export default function OrdersTab({
                         <div className="text-sm text-slate-700 max-w-[250px] truncate">
                           {order.details?.items?.map(i => `${i.quantity}x ${i.name}`).join(", ") || "No items"}
                         </div>
+                        {order.booked_for && (
+                          <div className="text-xs text-slate-600 font-medium flex items-center gap-1.5 mt-1">
+                            <CalendarDays className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                            {order.booked_for}
+                          </div>
+                        )}
                         <div className="text-[10px] text-purple-600 font-bold uppercase tracking-wider flex items-center gap-1 mt-1">
                           <Sparkles className="w-3 h-3" />
                           AI Generated

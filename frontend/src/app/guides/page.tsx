@@ -7,10 +7,10 @@ import { ArrowRight, Compass, PlayCircle, Book } from "lucide-react";
 const MOCK_GUIDES = [
   {
     id: "guide-1",
-    title: "Connecting the WhatsApp Cloud API",
+    title: "Linking Your WhatsApp Number",
     category: "Integration",
     time: "10 min read",
-    excerpt: "Step-by-step instructions on securing your Meta Developer token and configuring webhooks.",
+    excerpt: "Scan the QR code, send a test message, and learn how to take over a chat from your phone.",
     icon: PlayCircle,
   },
   {

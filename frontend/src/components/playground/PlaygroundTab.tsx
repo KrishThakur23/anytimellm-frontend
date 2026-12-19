@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useRef, useEffect, useState } from "react";
-import { Send, Loader2 } from "lucide-react";
+import { FileText, Send, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import gsap from "gsap";
+import { BACKEND_URL } from "@/lib/api";
 import type { ChatMessage } from "@/lib/api";
 
 interface PlaygroundTabProps {
@@ -135,6 +136,16 @@ export default function PlaygroundTab({
                           <p className="text-base text-slate-700 leading-relaxed font-medium">
                             {msg.content}
                           </p>
+                          {msg.attachments?.map((file) => (
+                            <a
+                              key={file.url}
+                              href={`${BACKEND_URL}${file.url}`}
+                              className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                            >
+                              <FileText className="w-4 h-4 shrink-0 text-[#128C7E]" />
+                              <span className="truncate">{file.name}</span>
+                            </a>
+                          ))}
                         </div>
                       </div>
                     )}

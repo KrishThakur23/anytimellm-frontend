@@ -28,7 +28,7 @@ export default function FAQSection() {
             {
               id: "wa-api",
               q: "How does the WhatsApp integration work?",
-              a: "AnytimeLLM connects directly to Meta's WhatsApp Cloud API. Once configured, all incoming messages trigger our secure gateway webhook, which processes query intents, scans your catalog/knowledge base, and dispatches automated replies instantly."
+              a: "You link WhatsApp by scanning a QR code, as you would with WhatsApp Web. From then on, AnytimeLLM checks each new message against your catalog and knowledge base and replies automatically."
             },
             {
               id: "unknown",

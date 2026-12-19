@@ -30,7 +30,7 @@ export default function RegisterPage() {
   const hasUppercase = /[A-Z]/.test(password);
   const hasLowercase = /[a-z]/.test(password);
   const hasNumber = /\d/.test(password);
-  const hasSpecial = /[@$!%*?&_#^()-+=]/.test(password);
+  const hasSpecial = /[@$!%*?&_#^()+=-]/.test(password);
   const isPasswordStrong = isLengthValid && hasUppercase && hasLowercase && hasNumber && hasSpecial;
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 

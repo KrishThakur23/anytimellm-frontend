@@ -20,7 +20,7 @@ export default function ErrorBanner({ message, onDismiss }: ErrorBannerProps) {
           transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
           className="mb-6 overflow-hidden"
         >
-          <div className="p-4 bg-[var(--accent-red-muted)] border border-[var(--accent-red)]/25 rounded-none flex justify-between items-center text-red-650 dark:text-red-200 text-sm backdrop-blur-sm shadow-none">
+          <div className="p-4 bg-[var(--accent-red-muted)] border border-[var(--accent-red)]/25 rounded-none flex justify-between items-center text-red-700 text-sm backdrop-blur-sm shadow-none">
             <div className="flex gap-2.5 items-center">
               <div className="p-1.5 bg-red-500/10 rounded-none">
                 <AlertCircle className="w-4 h-4 text-red-500 dark:text-red-400 shrink-0" />

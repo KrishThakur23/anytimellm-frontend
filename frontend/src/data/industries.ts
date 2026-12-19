@@ -52,7 +52,7 @@ export const industries: IndustrySEOData[] = [
     benefits: [
       "Reduce admin workload during admissions",
       "Provide instant answers to parents",
-      "Automate fee reminders and circulars"
+      "Answer fee questions from the documents you upload"
     ],
     features: ["Admissions Bot", "Document Sharing", "Parent Support"]
   }

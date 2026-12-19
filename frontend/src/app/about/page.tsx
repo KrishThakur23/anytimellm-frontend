@@ -1,79 +1,23 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import Image from "next/image";
+import React, { useRef } from "react";
 import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 
 /* ═══════════════════════════════════════════════════════════════════
    DATA
    ═══════════════════════════════════════════════════════════════════ */
 
-const mainTeamMembers = [
+const creators = [
   {
-    name: "Vikram Sharma",
-    role: "Chief Executive Officer",
-    description: "Guiding the vision and ensuring we stay true to our core principles.",
-  },
-  {
-    name: "Aarti Patel",
-    role: "Chief Technology Officer",
-    description: "Designing the architecture that makes our products reliable and scalable.",
-  },
-  {
-    name: "Rohan Desai",
-    role: "Head of Product",
-    description: "Bridging the gap between human needs and technical possibilities.",
-  },
-  {
-    name: "Neha Gupta",
-    role: "Head of Design",
-    description: "Crafting beautiful interfaces that disappear into the experience.",
-  },
-  {
-    name: "Siddharth Verma",
-    role: "Head of Operations",
-    description: "Ensuring our internal engine runs as smoothly as the software we build.",
-  }
-];
-
-const internMembers = [
-  {
-    name: "Ankit Kumar",
-    role: "Founder's Office (Intern)",
-    description: "Setting the vision where craft meets intelligence.",
-    quote: "We don't just build software. We build the kind of product we'd want to use ourselves. The best work happens when people have the space to think deeply, live fully, and create without burnout.",
-    image: "/ankitasli.jfif",
-  },
-  {
-    name: "Bhupesh Tayal",
-    role: "Full-Stack Engineering (Intern)",
-    description: "Architecting systems that turn conversations into outcomes.",
-    quote: "I write code during the day and play guitar in the evenings. That balance is what keeps the code honest. When your systems handle thousands of customer conversations automatically, your clients get that same freedom.",
-    image: "/new_bhupesh.png",
-  },
-  {
-    name: "Heena Bathyal",
-    role: "Data Engineering (Intern)",
-    description: "Designing reliable infrastructure for intelligent products.",
-    quote: "Infrastructure should be invisible, like oxygen. I build pipelines that never sleep so that business owners can. The best technology is the kind you never have to worry about.",
-    image: "/new_heena.jpg",
-  },
-  {
-    name: "Riya Goel",
-    role: "Data Analytics (Intern)",
-    description: "Turning data into decisions that shape the product.",
-    quote: "Numbers tell stories that humans sometimes miss. Every insight I uncover helps a small business owner understand their customers a little better, and spend a little more time doing what they love.",
-    image: "/new_riya.png",
+    name: "Gaurav Pawar",
+    description: "Empowering local businesses with AI tools to handle customer demands 24/7 with zero hassle.",
   },
   {
     name: "Krish Thakur",
-    role: "Backend Engineering (Intern)",
     description: "Building scalable systems that power every conversation.",
-    quote: "I believe in systems that carry the weight so people don't have to. A shopkeeper shouldn't lose a customer at 2 AM because they were asleep. That's the problem worth solving.",
-    image: "",
   },
 ];
 
@@ -96,8 +40,7 @@ const fadeUp = {
    COMPONENTS
    ═══════════════════════════════════════════════════════════════════ */
 
-// A new grid layout for the Main Team
-function MainTeamSection() {
+function CreatorsSection() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.2, once: true });
 
@@ -111,11 +54,11 @@ function MainTeamSection() {
           className="text-[12px] tracking-[0.25em] text-[#999] uppercase block mb-12"
           style={{ fontFamily: "'SF Mono', 'Fira Code', monospace" }}
         >
-          Leadership
+          Team
         </motion.span>
 
         <motion.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-14"
           initial="hidden"
           animate={inView ? "visible" : "hidden"}
           variants={{
@@ -123,145 +66,20 @@ function MainTeamSection() {
             visible: { transition: { staggerChildren: 0.1 } },
           }}
         >
-          {mainTeamMembers.map((member, i) => (
-            <motion.div key={member.name} variants={fadeUp} custom={i} className="flex flex-col border-t border-[#eaeaea] pt-6 group">
+          {creators.map((creator, i) => (
+            <motion.div key={creator.name} variants={fadeUp} custom={i} className="flex flex-col border-t border-[#eaeaea] pt-6 group">
               <span className="font-display text-[1.4rem] tracking-[-0.02em] font-semibold text-[#111] mb-1 group-hover:text-[#555] transition-colors">
-                {member.name}
+                {creator.name}
               </span>
               <span className="text-[13px] text-[#888] mb-4 uppercase tracking-wider font-medium" style={{ fontFamily: "'SF Mono', 'Fira Code', monospace" }}>
-                {member.role}
+                Creator
               </span>
               <p className="text-[15px] leading-[1.6] text-[#777]">
-                {member.description}
+                {creator.description}
               </p>
             </motion.div>
           ))}
         </motion.div>
-      </div>
-    </section>
-  );
-}
-
-// The original interactive selector for the Interns
-function InteractiveTeamSection({ title, members }: { title: string; members: typeof internMembers }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const teamRef = useRef<HTMLDivElement>(null);
-  const teamInView = useInView(teamRef, { amount: 0.2, once: true });
-
-  return (
-    <section className="py-12 md:py-20 px-6 md:px-16" ref={teamRef}>
-      <div className="max-w-[1080px] mx-auto">
-        {/* Section label */}
-        <motion.span
-          initial={{ opacity: 0 }}
-          animate={teamInView ? { opacity: 1 } : {}}
-          transition={{ duration: 0.6, ease: EASE }}
-          className="text-[12px] tracking-[0.25em] text-[#999] uppercase block mb-10"
-          style={{ fontFamily: "'SF Mono', 'Fira Code', monospace" }}
-        >
-          {title}
-        </motion.span>
-
-        <div className="flex flex-col-reverse md:flex-row gap-10 md:gap-14 items-start">
-          {/* Left: Name list */}
-          <motion.div
-            className="flex flex-col gap-1 md:w-[340px] shrink-0"
-            initial="hidden"
-            animate={teamInView ? "visible" : "hidden"}
-            variants={{
-              hidden: {},
-              visible: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } },
-            }}
-          >
-            {members.map((member, i) => (
-              <motion.button
-                key={member.name}
-                variants={fadeUp}
-                custom={i}
-                onClick={() => setActiveIndex(i)}
-                className={`group text-left py-3.5 px-4 rounded-xl transition-all duration-400 cursor-pointer ${
-                  activeIndex === i
-                    ? "bg-[#111]"
-                    : "bg-transparent hover:bg-[#EEEDE8]"
-                }`}
-              >
-                <div className="flex items-baseline gap-3">
-                  <span
-                    className={`text-[11px] tabular-nums transition-colors duration-300 ${
-                      activeIndex === i ? "text-[#666]" : "text-[#ccc]"
-                    }`}
-                    style={{ fontFamily: "'SF Mono', 'Fira Code', monospace" }}
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <span
-                      className={`font-display text-[clamp(1.1rem,2vw,1.35rem)] tracking-[-0.02em] font-semibold transition-colors duration-300 block leading-tight ${
-                        activeIndex === i ? "text-white" : "text-[#111]"
-                      }`}
-                    >
-                      {member.name}
-                    </span>
-                    <span
-                      className={`text-[13px] transition-colors duration-300 block mt-0.5 ${
-                        activeIndex === i ? "text-[#888]" : "text-[#aaa]"
-                      }`}
-                    >
-                      {member.role}
-                    </span>
-                  </div>
-                </div>
-              </motion.button>
-            ))}
-          </motion.div>
-
-          {/* Right: Portrait + Description */}
-          <div className="flex-1 relative min-h-[360px] md:min-h-[420px]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeIndex}
-                initial={{ opacity: 0, scale: 0.97, y: 8 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.97, y: -8 }}
-                transition={{ duration: 0.5, ease: EASE }}
-                className="flex flex-col gap-5"
-              >
-                {/* Portrait */}
-                {members[activeIndex].image && (
-                  <div className="relative w-full aspect-[3/2.8] max-w-[480px] overflow-hidden rounded-2xl">
-                    <Image
-                      src={members[activeIndex].image}
-                      alt={`Portrait of ${members[activeIndex].name}`}
-                      fill
-                      className="object-cover grayscale hover:grayscale-[50%] transition-all duration-700"
-                      sizes="480px"
-                    />
-                  </div>
-                )}
-
-                {/* Description */}
-                <p className="text-[17px] leading-[1.6] text-[#888] max-w-[400px]">
-                  {members[activeIndex].description}
-                </p>
-
-                {/* Philosophical quote */}
-                <div className="max-w-[440px] mt-1">
-                  <div className="flex gap-3">
-                    <span
-                      className="text-[32px] leading-none text-[#ccc] font-display select-none shrink-0 -mt-1"
-                      aria-hidden="true"
-                    >
-                      "
-                    </span>
-                    <p className="text-[15px] leading-[1.75] text-[#777] italic">
-                      {members[activeIndex].quote}
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
       </div>
     </section>
   );
@@ -362,11 +180,8 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ── MAIN TEAM ── */}
-      <MainTeamSection />
-
-      {/* ── INTERNS ── */}
-      <InteractiveTeamSection title="Interns" members={internMembers} />
+      {/* ── CREATORS ── */}
+      <CreatorsSection />
 
       {/* ── CLOSING ── */}
       <section className="py-24 md:py-32 px-6 text-center" style={{ backgroundColor: "#F4F4F0" }}>

@@ -13,11 +13,13 @@ import {
   Zap,
   Menu,
   X,
-  LineChart
+  LineChart,
+  CalendarDays,
+  Gem
 } from "lucide-react";
 import type { Business } from "@/lib/api";
 
-type Tab = "overview" | "ingest" | "catalog" | "playground" | "integrations" | "orders" | "chats" | "analytics";
+type Tab = "overview" | "ingest" | "catalog" | "playground" | "integrations" | "orders" | "calendar" | "leads" | "chats" | "analytics";
 
 interface SidebarProps {
   activeBusiness: Business;
@@ -31,6 +33,8 @@ interface SidebarProps {
 const navItems: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: "overview", label: "Mission Control", icon: LayoutDashboard },
   { id: "orders", label: "Orders", icon: CheckCircle },
+  { id: "calendar", label: "Calendar", icon: CalendarDays },
+  { id: "leads", label: "Leads", icon: Gem },
   { id: "chats", label: "Live Chats", icon: MessageSquare },
   { id: "catalog", label: "Product Catalog", icon: ShoppingBag },
   { id: "analytics", label: "Analytics", icon: LineChart },
@@ -70,7 +74,7 @@ export default function Sidebar({
         {/* Navigation Section */}
         <nav className="px-3 pb-4 space-y-0.5 flex-1">
           <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-3 mb-2 mt-4">Main Menu</div>
-          {navItems.slice(0, 5).map((item) => {
+          {navItems.slice(0, 7).map((item) => {
             const isActive = tab === item.id;
             const Icon = item.icon;
 
@@ -92,7 +96,7 @@ export default function Sidebar({
           })}
           
           <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-3 mb-2 mt-6">Intelligence</div>
-          {navItems.slice(5).map((item) => {
+          {navItems.slice(7).map((item) => {
             const isActive = tab === item.id;
             const Icon = item.icon;
 

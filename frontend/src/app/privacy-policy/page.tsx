@@ -28,7 +28,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy
         </h1>
         <p className="text-base md:text-lg text-slate-500 max-w-xl mx-auto leading-relaxed font-medium">
-          Last Updated: June 7, 2026. Learn how we safeguard your business catalogs and WhatsApp chats.
+          Last Updated: December 17, 2026. Learn how we safeguard your business catalogs and WhatsApp chats.
         </p>
       </section>
 
@@ -46,9 +46,9 @@ export default function PrivacyPolicyPage() {
           </div>
           <div className="p-6 border border-slate-200/60 bg-white/50 backdrop-blur-xl hover:bg-white hover:shadow-md hover:border-violet-200 transition-all duration-300 rounded-3xl">
             <Eye className="w-5 h-5 text-violet-600 mb-4" />
-            <h3 className="text-sm tracking-tight text-slate-900 font-bold mb-2">Message Encryption</h3>
+            <h3 className="text-sm tracking-tight text-slate-900 font-bold mb-2">Message Privacy</h3>
             <p className="text-[13px] text-slate-500 font-medium leading-relaxed">
-              Customer messages forwarded via WhatsApp Cloud API are processed on-the-fly and never sold to third parties.
+              Messages to your linked WhatsApp number are used to answer your customers and are never sold to third parties.
             </p>
           </div>
           <div className="p-6 border border-slate-200/60 bg-white/50 backdrop-blur-xl hover:bg-white hover:shadow-md hover:border-violet-200 transition-all duration-300 rounded-3xl">
@@ -73,7 +73,7 @@ export default function PrivacyPolicyPage() {
             <ul className="list-disc pl-6 space-y-2 text-slate-500 marker:text-violet-400">
               <li><strong className="text-slate-800 font-bold">Account Credentials:</strong> Admin email, business metadata, and hash passwords collected at registration.</li>
               <li><strong className="text-slate-800 font-bold">Catalog Content:</strong> Documents, PDF catalogs, URLs, and pricing grids uploaded to train your agent.</li>
-              <li><strong className="text-slate-800 font-bold">Integration Keys:</strong> WhatsApp phone IDs and webhook verify tokens necessary to link Meta Cloud API.</li>
+              <li><strong className="text-slate-800 font-bold">WhatsApp Link:</strong> The login WhatsApp issues when you scan the QR code, plus the linked number and its profile name. It lets us read and send messages as that number until you unlink.</li>
               <li><strong className="text-slate-800 font-bold">Customer Conversations:</strong> Text bubbles, timestamp sequences, and order records processed by the RAG reasoning loop.</li>
             </ul>
           </div>
@@ -89,7 +89,7 @@ export default function PrivacyPolicyPage() {
               <li>Power the LangGraph cognitive loop to answer customer catalog questions.</li>
               <li>Parse uploaded documents, extract product metadata, and build search indexes.</li>
               <li>Process checkout commands and populate your relational order database.</li>
-              <li>Send real-time updates and notification webhooks to Meta servers.</li>
+              <li>Send replies and order updates through your linked WhatsApp account.</li>
             </ul>
           </div>
 
@@ -114,6 +114,7 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul className="list-disc pl-6 space-y-2 text-slate-500 marker:text-violet-400">
               <li>You can delete uploaded documents or catalogs at any point from the admin console.</li>
+              <li>You can unlink WhatsApp at any time, from Settings or from Linked devices on your phone. Either way, we delete the saved login.</li>
               <li>You can request complete workspace termination, which wipes all user accounts, databases, and indexes.</li>
               <li>To initiate a request, please reach out to our privacy officer at <strong className="text-slate-800">privacy@anytimellm.com</strong>.</li>
             </ul>

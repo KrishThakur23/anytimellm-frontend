@@ -5,7 +5,6 @@ export interface Business {
   name: string;
   api_settings: {
     system_prompt?: string;
-    wa_verify_token?: string;
     [key: string]: any;
   };
   business_type?: string;
@@ -30,6 +29,8 @@ export interface DocumentInfo {
   file_type: string;
   status: 'pending' | 'processing' | 'completed' | 'failed';
   summary?: string;
+  file_size?: number | null; // missing when there is no file that could be sent, as with web pages
+  is_shared?: boolean; // the assistant may send the file to customers
   created_at: string;
 }
 
@@ -37,6 +38,7 @@ export interface ChatMessage {
   sender: 'customer' | 'agent';
   content: string;
   created_at: string;
+  attachments?: { name: string; url: string }[];
 }
 
 export interface Order {
@@ -54,6 +56,103 @@ export interface Order {
   created_at: string;
   customer_name?: string;
   customer_phone?: string;
+  booked_for?: string | null; // the time, for an order that is a booking in the calendar
+  notification_error?: string | null; // set when a status change was saved but the customer couldn't be told
+}
+
+export interface WhatsAppLink {
+  status: 'unlinked' | 'starting' | 'scan' | 'linking' | 'linked' | 'reconnecting' | 'stopped';
+  reason: string | null;
+  qr: string | null; // image data URL, only while status is 'scan'
+  phone: string | null;
+  name: string | null;
+}
+
+/** Opening times by weekday ("mon" to "sun"), as pairs like ["10:00", "20:00"]. A missing day is closed. */
+export type Hours = Record<string, [string, string][]>;
+
+export interface Bookable {
+  id: string;
+  name: string;
+  details: string | null;
+  hours: Hours | null; // null means the business's hours
+}
+
+export interface CalendarSettings {
+  timezone: string;
+  hours: Hours;
+  closed_dates: string[];
+  appointment_minutes: number;
+  bookables: Bookable[];
+  services: { id: string; name: string; minutes: number | null }[];
+  feed: {
+    linked: boolean;
+    name: string | null;
+    synced_at: string | null;
+    error: string | null;
+    default_places: number | null; // null means customers can't book
+    class_places: Record<string, number>;
+    classes: string[];
+  };
+}
+
+/** Calendar times are the business's own clock time, so they have no zone. */
+export interface CalendarBooking {
+  id: string;
+  order_id: string | null; // null for time the owner took
+  bookable_id: string | null;
+  starts_at: string;
+  ends_at: string;
+  people: number;
+  title: string;
+  customer_name: string | null;
+  customer_phone: string | null;
+}
+
+export interface CalendarDay {
+  date: string;
+  today: string;
+  closed: boolean;
+  bookables: {
+    id: string;
+    name: string;
+    details: string | null;
+    open: { starts_at: string; ends_at: string }[];
+    bookings: CalendarBooking[];
+  }[];
+  classes: {
+    id: string;
+    title: string;
+    location: string | null;
+    starts_at: string;
+    ends_at: string;
+    all_day: boolean;
+    is_removed: boolean;
+    places: number | null;
+    taken: number;
+    bookings: CalendarBooking[];
+  }[];
+}
+
+export interface LeadContact {
+  id: string;
+  name: string;
+  phone: string;
+  min_value: number;
+}
+
+export interface Lead {
+  id: string;
+  interest: string;
+  value: number | null;
+  status: 'new' | 'contacted';
+  customer_name: string | null;
+  customer_phone: string;
+  assigned_name: string | null;
+  alerted_at: string | null;
+  alert_error: string | null;
+  is_alert_waiting: boolean;
+  created_at: string;
 }
 
 export interface Message {
@@ -95,6 +194,39 @@ function getHeaders(extraHeaders: Record<string, string> = {}): Record<string, s
     }
   }
   return headers;
+}
+
+/** Calls the API and throws an Error with a message that can be shown. */
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${BACKEND_URL}${path}`, {
+      method,
+      headers: getHeaders(body === undefined ? {} : { "Content-Type": "application/json" }),
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("Couldn't reach the server. Check your connection and try again.");
+  }
+  if (!res.ok) {
+    const { detail } = await res.json().catch(() => ({ detail: null }));
+    // Validation errors come as a list, with the reason in "msg".
+    const message = Array.isArray(detail) ? detail[0]?.msg?.replace(/^Value error, /, "") : detail;
+    throw new Error(message || "Something went wrong. Try again.");
+  }
+  return res.status === 204 ? (undefined as T) : res.json();
+}
+
+async function requestWhatsAppLink(method: string, path = ""): Promise<WhatsAppLink> {
+  const res = await fetch(`${BACKEND_URL}/api/integrations/whatsapp${path}`, {
+    method,
+    headers: getHeaders(),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Couldn't reach WhatsApp linking. Try again in a minute.");
+  }
+  return res.json();
 }
 
 export const api = {
@@ -317,7 +449,10 @@ export const api = {
       headers: getHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ status }),
     });
-    if (!res.ok) throw new Error("Failed to update order status.");
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || "Failed to update order status.");
+    }
     return res.json();
   },
 
@@ -335,7 +470,10 @@ export const api = {
       headers: getHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ content }),
     });
-    if (!res.ok) throw new Error("Failed to send chat reply message.");
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || "Failed to send chat reply message.");
+    }
     return res.json();
   },
 
@@ -392,91 +530,48 @@ export const api = {
     return res.json();
   },
 
-  async saveMetaAuthCode(code: string, redirectUri?: string, wabaId?: string | null, phoneNumberId?: string | null, setupStage?: string): Promise<any> {
-    const res = await fetch(`${BACKEND_URL}/api/integrations/whatsapp/meta/auth`, {
-      method: "POST",
-      headers: getHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ 
-        code, 
-        redirect_uri: redirectUri,
-        waba_id: wabaId,
-        phone_number_id: phoneNumberId,
-        setup_stage: setupStage
-      }),
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || "Failed to exchange Meta auth code.");
-    }
-    return res.json();
+  async getWhatsAppLink(): Promise<WhatsAppLink> {
+    return requestWhatsAppLink("GET");
   },
 
-  async getMetaIntegrationStatus(): Promise<{ connected: boolean; status?: "not_connected" | "portfolio_created" | "fully_connected"; provider?: string; phone_number_id?: string; waba_id?: string; display_name?: string; verify_token?: string; coexistence_enabled?: boolean; portfolio_created_at?: string }> {
-    const res = await fetch(`${BACKEND_URL}/api/integrations/whatsapp/meta/status`, {
-      headers: getHeaders(),
-    });
-    if (!res.ok) throw new Error("Failed to fetch integration status.");
-    return res.json();
+  async startWhatsAppLink(): Promise<WhatsAppLink> {
+    return requestWhatsAppLink("POST", "/connect");
   },
 
-  async getMetaConfig(): Promise<{ meta_app_id: string; meta_config_id?: string }> {
-    const res = await fetch(`${BACKEND_URL}/api/integrations/whatsapp/meta/config`, {
-      headers: getHeaders(),
-    });
-    if (!res.ok) throw new Error("Failed to fetch Meta configuration.");
-    return res.json();
+  async unlinkWhatsApp(): Promise<WhatsAppLink> {
+    return requestWhatsAppLink("DELETE");
   },
 
-  async disconnectWhatsApp(): Promise<any> {
-    const res = await fetch(`${BACKEND_URL}/api/integrations/whatsapp/meta/disconnect`, {
-      method: "POST",
-      headers: getHeaders(),
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || "Failed to disconnect WhatsApp.");
-    }
-    return res.json();
+  async shareDocument(businessId: string, documentId: string, isShared: boolean): Promise<DocumentInfo> {
+    return request("PATCH", `/api/ingest/${businessId}/documents/${documentId}`, { is_shared: isShared });
   },
 
+  getCalendarSettings: () => request<CalendarSettings>("GET", "/api/calendar/settings"),
+  saveCalendarSettings: (
+    settings: Pick<CalendarSettings, "timezone" | "hours" | "closed_dates" | "appointment_minutes">
+  ) => request<CalendarSettings>("PUT", "/api/calendar/settings", settings),
+  addBookable: (bookable: Omit<Bookable, "id">) => request<Bookable>("POST", "/api/calendar/bookables", bookable),
+  saveBookable: ({ id, ...bookable }: Bookable) => request<Bookable>("PUT", `/api/calendar/bookables/${id}`, bookable),
+  removeBookable: (id: string) => request<void>("DELETE", `/api/calendar/bookables/${id}`),
+  setServiceMinutes: (id: string, minutes: number | null) =>
+    request<{ minutes: number | null }>("PUT", `/api/calendar/services/${id}`, { minutes }),
+  getCalendarDay: (date?: string) => request<CalendarDay>("GET", `/api/calendar/day${date ? `?date=${date}` : ""}`),
+  takeTime: (time: { bookable_id: string; starts_at: string; ends_at: string; note: string }) =>
+    request<CalendarBooking>("POST", "/api/calendar/bookings", time),
+  freeUpTime: (id: string) => request<void>("DELETE", `/api/calendar/bookings/${id}`),
+  linkClassCalendar: (link: string) => request<CalendarSettings>("PUT", "/api/calendar/feed", { link }),
+  syncClassCalendar: () => request<CalendarSettings>("POST", "/api/calendar/feed/sync"),
+  unlinkClassCalendar: () => request<CalendarSettings>("DELETE", "/api/calendar/feed"),
+  saveClassPlaces: (places: Pick<CalendarSettings["feed"], "default_places" | "class_places">) =>
+    request<CalendarSettings>("PUT", "/api/calendar/feed/places", places),
 
-  async getInstagramIntegrationStatus(): Promise<{ connected: boolean; provider?: string; page_id?: string; username?: string; verify_token?: string }> {
-    const res = await fetch(`${BACKEND_URL}/api/integrations/instagram/status`, {
-      headers: getHeaders(),
-    });
-    if (!res.ok) throw new Error("Failed to fetch Instagram status.");
-    return res.json();
-  },
-
-  async saveInstagramAuthCode(code: string, username?: string, pageId?: string, accessToken?: string): Promise<any> {
-    const res = await fetch(`${BACKEND_URL}/api/integrations/instagram/auth`, {
-      method: "POST",
-      headers: getHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ 
-        code, 
-        username, 
-        page_id: pageId, 
-        access_token: accessToken 
-      }),
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || "Failed to link Instagram account.");
-    }
-    return res.json();
-  },
-
-  async disconnectInstagram(): Promise<any> {
-    const res = await fetch(`${BACKEND_URL}/api/integrations/instagram/disconnect`, {
-      method: "POST",
-      headers: getHeaders(),
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || "Failed to disconnect Instagram.");
-    }
-    return res.json();
-  },
+  getLeads: (page: number, limit: number) =>
+    request<{ items: Lead[]; total: number }>("GET", `/api/leads?page=${page}&limit=${limit}`),
+  setLeadStatus: (id: string, status: Lead["status"]) => request<Lead>("PATCH", `/api/leads/${id}`, { status }),
+  assignLead: (id: string, contactId: string) => request<Lead>("POST", `/api/leads/${id}/assign/${contactId}`),
+  getLeadContacts: () => request<LeadContact[]>("GET", "/api/leads/contacts"),
+  addLeadContact: (contact: Omit<LeadContact, "id">) => request<LeadContact>("POST", "/api/leads/contacts", contact),
+  removeLeadContact: (id: string) => request<void>("DELETE", `/api/leads/contacts/${id}`),
 
   async upgradePlan(planType: string): Promise<any> {
     const res = await fetch(`${BACKEND_URL}/api/billing/upgrade`, {
