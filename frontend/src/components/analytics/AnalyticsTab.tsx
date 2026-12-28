@@ -39,61 +39,61 @@ export default function AnalyticsTab({ businessId }: { businessId: string }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Sales Volume */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
-          <div className="flex justify-between items-start">
+        <div className="bg-white border border-slate-200 rounded-xl min-w-0 p-4 shadow-sm flex flex-col justify-between">
+          <div className="flex justify-between gap-2 items-start [overflow-wrap:anywhere]">
             <div>
-              <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Confirmed order value</p>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Confirmed order value</p>
               <h3 className="text-3xl font-display font-bold text-slate-900">
                 ₹{stats.revenue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </h3>
             </div>
-            <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100">
+            <div className="w-9 h-9 shrink-0 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100">
               <IndianRupee className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-4 flex items-center text-sm font-medium text-emerald-600 bg-emerald-50 w-max px-2 py-1 rounded-md">
-            <TrendingUp className="w-4 h-4 mr-1" />
-            Includes only items with recorded prices
+          <div className="mt-4 flex items-center text-xs font-medium text-emerald-600 bg-emerald-50 self-start max-w-full [overflow-wrap:anywhere] px-2 py-1 rounded-md">
+            <TrendingUp className="w-4 h-4 shrink-0 mr-1" />
+            Priced items only
           </div>
         </div>
 
         {/* Chats with AI enabled */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
-          <div className="flex justify-between items-start">
+        <div className="bg-white border border-slate-200 rounded-xl min-w-0 p-4 shadow-sm flex flex-col justify-between">
+          <div className="flex justify-between gap-2 items-start [overflow-wrap:anywhere]">
             <div>
-              <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Chats with AI enabled</p>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Chats with AI enabled</p>
               <h3 className="text-3xl font-display font-bold text-slate-900">
                 {enabled}
               </h3>
             </div>
-            <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center text-purple-600 border border-purple-100">
+            <div className="w-9 h-9 shrink-0 rounded-full bg-purple-50 flex items-center justify-center text-purple-600 border border-purple-100">
               <Bot className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-4 flex items-center text-sm font-medium text-purple-600 bg-purple-50 w-max px-2 py-1 rounded-md">
-            <Activity className="w-4 h-4 mr-1" />
-            Out of {stats.totalChats} open WhatsApp chats
+          <div className="mt-4 flex items-center text-xs font-medium text-purple-600 bg-purple-50 self-start max-w-full [overflow-wrap:anywhere] px-2 py-1 rounded-md">
+            <Activity className="w-4 h-4 shrink-0 mr-1" />
+            Of {stats.totalChats} open chats
           </div>
         </div>
 
         {/* Total Orders */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
-          <div className="flex justify-between items-start">
+        <div className="bg-white border border-slate-200 rounded-xl min-w-0 p-4 shadow-sm flex flex-col justify-between">
+          <div className="flex justify-between gap-2 items-start [overflow-wrap:anywhere]">
             <div>
-              <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Confirmed orders</p>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Confirmed orders</p>
               <h3 className="text-3xl font-display font-bold text-slate-900">
                 {stats.orderCount}
               </h3>
             </div>
-            <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 border border-blue-100">
+            <div className="w-9 h-9 shrink-0 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 border border-blue-100">
               <ShoppingBag className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-4 flex items-center text-sm font-medium text-blue-600 bg-blue-50 w-max px-2 py-1 rounded-md">
-            <ShoppingBag className="w-4 h-4 mr-1" />
-            Excludes pending and cancelled orders
+          <div className="mt-4 flex items-center text-xs font-medium text-blue-600 bg-blue-50 self-start max-w-full [overflow-wrap:anywhere] px-2 py-1 rounded-md">
+            <ShoppingBag className="w-4 h-4 shrink-0 mr-1" />
+            Excludes pending and cancelled
           </div>
         </div>
       </div>

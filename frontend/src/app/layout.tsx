@@ -27,7 +27,6 @@ export const metadata: Metadata = {
   manifest: '/site.webmanifest',
 };
 
-import GlobalAIAssistant from "@/components/ui/GlobalAIAssistant";
 import WhatsAppWidget from "@/components/ui/WhatsAppWidget";
 
 export default function RootLayout({
@@ -49,7 +48,6 @@ export default function RootLayout({
         <LenisProvider>
           {children}
           <WhatsAppWidget />
-          <GlobalAIAssistant />
         </LenisProvider>
       </body>
     </html>

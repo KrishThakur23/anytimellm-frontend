@@ -116,7 +116,7 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
-    if (activeBusiness) {
+    if (activeBusiness?.onboarding_status === "completed") {
       fetchBusinessData();
       // Initialize playground greeting
       setChatMessages([
@@ -541,11 +541,9 @@ export default function Dashboard() {
   if (activeBusiness && activeBusiness.onboarding_status !== "completed") {
     return (
       <OnboardingWizard
+        key={activeBusiness.id}
         activeBusiness={activeBusiness}
-        onComplete={(updatedBiz) => {
-          setActiveBusiness(updatedBiz);
-          fetchBusinessData();
-        }}
+        onComplete={setActiveBusiness}
       />
     );
   }

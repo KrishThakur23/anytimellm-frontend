@@ -53,10 +53,10 @@ export default function Sidebar({
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-[#F8FAFC] border-r border-slate-200">
-      <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col relative z-10" data-lenis-prevent>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain custom-scrollbar flex flex-col relative z-10" data-lenis-prevent>
         {/* Workspace Identity */}
-        <div className="p-6 pb-2">
-          <div className="flex items-center gap-3 mb-6">
+        <div className="px-5 pt-5 pb-1 [@media(max-height:720px)]:pt-3">
+          <div className="flex items-center gap-3 mb-2">
             <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-white font-display font-bold text-sm shadow-sm">
               {activeBusiness.name.charAt(0).toUpperCase()}
             </div>
@@ -72,8 +72,8 @@ export default function Sidebar({
         </div>
 
         {/* Navigation Section */}
-        <nav className="px-3 pb-4 space-y-0.5 flex-1">
-          <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-3 mb-2 mt-4">Main Menu</div>
+        <nav className="px-3 pb-2 space-y-0.5 flex-1">
+          <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-3 mb-1 mt-2">Main Menu</div>
           {navItems.slice(0, 7).map((item) => {
             const isActive = tab === item.id;
             const Icon = item.icon;
@@ -85,7 +85,7 @@ export default function Sidebar({
                   onTabChange(item.id);
                   setMobileMenuOpen(false);
                 }}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 relative group
+                className={`w-full flex items-center gap-3 px-3 py-2 [@media(max-height:720px)]:py-1.5 rounded-lg text-sm font-medium transition-all duration-200 relative group
                   ${isActive ? "text-slate-900 bg-white shadow-sm border border-slate-200" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent"}
                 `}
               >
@@ -95,7 +95,7 @@ export default function Sidebar({
             );
           })}
           
-          <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-3 mb-2 mt-6">Intelligence</div>
+          <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-3 mb-1 mt-3">Intelligence</div>
           {navItems.slice(7).map((item) => {
             const isActive = tab === item.id;
             const Icon = item.icon;
@@ -107,7 +107,7 @@ export default function Sidebar({
                   onTabChange(item.id);
                   setMobileMenuOpen(false);
                 }}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 relative group
+                className={`w-full flex items-center gap-3 px-3 py-2 [@media(max-height:720px)]:py-1.5 rounded-lg text-sm font-medium transition-all duration-200 relative group
                   ${isActive ? "text-slate-900 bg-white shadow-sm border border-slate-200" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent"}
                 `}
               >
@@ -120,7 +120,11 @@ export default function Sidebar({
       </div>
 
       {/* Bottom Actions */}
-      <div className="p-4 border-t border-slate-200 bg-[#F8FAFC] z-20 relative shrink-0">
+      <div className="border-t border-slate-200 bg-[#F8FAFC] px-2 py-2 shrink-0">
+        <div className="flex items-center justify-center px-2 text-xs font-semibold text-emerald-800">
+          <a href="https://wa.me/919315549695" target="_blank" rel="noopener noreferrer"
+            className="py-2 hover:underline">WhatsApp support</a>
+        </div>
         <button
           onClick={onLogout}
           className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-red-600 transition-colors border border-transparent hover:border-slate-200 hover:shadow-sm"
@@ -135,7 +139,7 @@ export default function Sidebar({
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex w-64 flex-col shrink-0">
+      <aside className="hidden md:flex h-full min-h-0 overflow-hidden w-64 flex-col shrink-0">
         {sidebarContent}
       </aside>
 
