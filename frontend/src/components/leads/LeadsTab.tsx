@@ -5,7 +5,7 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Lead, LeadContact } from "@/lib/api";
 import { displayPhone } from "@/lib/contact";
-import { longDate, timestamp } from "@/lib/time";
+import { addDays, longDate, timestamp } from "@/lib/time";
 import {
   card,
   field,
@@ -31,16 +31,9 @@ const filters = {
   unassigned: "Unassigned",
   ...stages,
 };
-function today() {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 10);
-}
-
 export default function LeadsTab() {
   const [page, setPage] = useState(1);
-  const [stage, setStage] = useState("all");
+  const [stage, setStage] = useState("open");
   const [sort, setSort] = useState("follow_up");
   const [search, setSearch] = useState("");
   const [contacts, setContacts] = useState<LeadContact[]>([]);
@@ -68,11 +61,10 @@ export default function LeadsTab() {
         const data = await api.getLeads(page, PAGE_SIZE, {
           stage,
           sort,
-          today: today(),
           q: search.trim(),
         });
         if (!active || version.current !== id) return;
-        if (!data.counts)
+        if (!data.counts || !data.business_today)
           throw new Error("Update the backend to use the new leads dashboard.");
         const last = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
         if (page > last) {
@@ -121,6 +113,10 @@ export default function LeadsTab() {
           Refresh
         </button>
       </header>
+      <p className="text-sm text-slate-600">
+        New leads are due today. Your first WhatsApp reply marks them contacted
+        and sets a reminder for two days later. Custom dates take priority.
+      </p>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
           ["open", "Open leads", results?.counts.open],
@@ -170,7 +166,7 @@ export default function LeadsTab() {
             setPage(1);
           }}
         >
-          <option value="follow_up">Earliest follow-up</option>
+          <option value="follow_up">Priority first</option>
           <option value="latest">Newest first</option>
           <option value="value">Highest value</option>
         </select>
@@ -201,7 +197,7 @@ export default function LeadsTab() {
         !error && <Loader2 className="size-5 animate-spin" />
       ) : !results.total ? (
         <p className={card + " text-sm text-slate-600"}>
-          {search || stage !== "all"
+          {search || results.counts.all > 0
             ? "No matching leads. Try another filter or search."
             : "No leads yet. Customer enquiries captured by your assistant will appear here."}
         </p>
@@ -211,6 +207,7 @@ export default function LeadsTab() {
             <LeadCard
               key={lead.id}
               lead={lead}
+              today={results.business_today}
               contacts={contacts}
               disabled={!!busy}
               change={(request) => change(lead.id, request)}
@@ -373,11 +370,13 @@ function Team({
 
 function LeadCard({
   lead,
+  today,
   contacts,
   disabled,
   change,
 }: {
   lead: Lead;
+  today: string;
   contacts: LeadContact[];
   disabled: boolean;
   change: (request: () => Promise<Lead>) => Promise<void>;
@@ -389,6 +388,17 @@ function LeadCard({
   const closed = lead.status === "won" || lead.status === "lost";
   const due = lead.follow_up_on;
   const phone = lead.customer_phone.replace(/^\+/, "");
+  const firstName = lead.customer_name?.trim().split(/\s+/)[0];
+  const hello =
+    firstName &&
+    /^\p{L}[\p{L}\p{M}-]{0,29}$/u.test(firstName) &&
+    !/^(customer|unknown|whatsapp)$/i.test(firstName)
+      ? "Hi " + firstName + "!"
+      : "Hello!";
+  const greeting =
+    lead.status === "new"
+      ? "Thanks for your enquiry. Would you prefer details here or a quick call?"
+      : "Just checking in about your enquiry. Is there anything else I can help with?";
   async function submit(request: () => Promise<Lead>, close = false) {
     setError("");
     try {
@@ -421,14 +431,10 @@ function LeadCard({
       {due && (
         <p
           className={
-            due <= today() ? "font-semibold text-amber-800" : "text-slate-600"
+            due <= today ? "font-semibold text-amber-800" : "text-slate-600"
           }
         >
-          {due < today()
-            ? "Overdue"
-            : due === today()
-              ? "Due today"
-              : "Follow up"}{" "}
+          {due < today ? "Overdue" : due === today ? "Due today" : "Follow up"}{" "}
           · {longDate(due)}
         </p>
       )}
@@ -449,6 +455,52 @@ function LeadCard({
         disabled={disabled}
         className="flex min-w-0 flex-wrap items-center gap-2 border-t border-slate-100 pt-3"
       >
+        {!closed && !draft && (
+          <>
+            {/^[1-9]\d{7,14}$/.test(phone) && (
+              <a
+                className="rounded-lg bg-emerald-700 px-3 py-2 font-semibold text-white hover:bg-emerald-800"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Review the draft in WhatsApp before sending"
+                href={
+                  "https://wa.me/" +
+                  phone +
+                  "?text=" +
+                  encodeURIComponent(hello + " " + greeting)
+                }
+              >
+                Draft WhatsApp reply ↗
+              </a>
+            )}
+            {(!due || due <= today) && (
+              <button
+                className={quietButton}
+                onClick={() =>
+                  void submit(() =>
+                    api.updateLead(lead.id, {
+                      follow_up_on: addDays(today, 1),
+                    }),
+                  )
+                }
+              >
+                Remind tomorrow
+              </button>
+            )}
+            {lead.status === "new" && (
+              <button
+                className={quietButton}
+                onClick={() =>
+                  void submit(() =>
+                    api.updateLead(lead.id, { status: "contacted" }),
+                  )
+                }
+              >
+                Mark contacted
+              </button>
+            )}
+          </>
+        )}
         <select
           aria-label="Lead stage"
           className={field}
@@ -495,7 +547,7 @@ function LeadCard({
             {closed ? "Notes" : "Notes & follow-up"}
           </button>
         )}
-        {/^[1-9]\d{7,14}$/.test(phone) && (
+        {closed && /^[1-9]\d{7,14}$/.test(phone) && (
           <a
             className="px-2 py-2 font-semibold text-emerald-700"
             href={"https://wa.me/" + phone}
@@ -515,7 +567,9 @@ function LeadCard({
               () =>
                 api.updateLead(lead.id, {
                   notes: draft.notes,
-                  follow_up_on: draft.date || null,
+                  ...(draft.date !== (due || "")
+                    ? { follow_up_on: draft.date || null }
+                    : {}),
                 }),
               true,
             );

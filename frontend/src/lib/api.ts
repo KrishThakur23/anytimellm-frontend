@@ -583,9 +583,9 @@ export const api = {
   saveClassPlaces: (places: Pick<CalendarSettings["feed"], "default_places" | "class_places">) =>
     request<CalendarSettings>("PUT", "/api/calendar/feed/places", places),
 
-  getLeads: (page: number, limit: number, filters: { stage: string; sort: string; today: string; q: string }) => {
+  getLeads: (page: number, limit: number, filters: { stage: string; sort: string; q: string }) => {
     const query = new URLSearchParams({ ...filters, page: String(page), limit: String(limit) });
-    return request<{ items: Lead[]; total: number; counts: Record<string, number>; open_value: number }>(
+    return request<{ items: Lead[]; total: number; counts: Record<string, number>; open_value: number; business_today: string }>(
       "GET", `/api/leads?${query}`
     );
   },
