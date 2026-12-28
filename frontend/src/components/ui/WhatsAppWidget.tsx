@@ -2,8 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function WhatsAppWidget() {
+  const pathname = usePathname();
   const [isVisible, setIsVisible] = useState(false);
 
   // Simple popping animation effect on mount
@@ -14,7 +16,7 @@ export default function WhatsAppWidget() {
     return () => clearTimeout(timer);
   }, []);
 
-  if (!isVisible) return null;
+  if (!isVisible || pathname === "/dashboard") return null;
 
   return (
     <div className="fixed bottom-6 left-6 z-[100] animate-in slide-in-from-bottom-5 zoom-in-95 fade-in duration-500">

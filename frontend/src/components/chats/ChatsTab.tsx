@@ -228,14 +228,14 @@ export default function ChatsTab({
   if (!loading && chats.length === 0) {
     return (
       <>
-        <div className="space-y-4 h-[calc(100vh-140px)] flex flex-col overflow-hidden text-left pb-4">
+        <div className="h-full flex flex-col overflow-auto text-left p-5 gap-4">
           <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 shrink-0">
             <div>
               <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
                 Live Chats
               </h1>
               <p className="font-body text-sm text-slate-500 mt-1">
-                Monitor and override the Business Brain.
+                Read messages and reply to your customers.
               </p>
             </div>
           </div>
@@ -243,7 +243,7 @@ export default function ChatsTab({
             <div className="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center mb-4 border border-slate-100">
               <MessageSquare className="w-6 h-6 text-slate-400" />
             </div>
-            <h3 className="font-semibold text-slate-800 text-lg">No conversations resolved yet</h3>
+            <h3 className="font-semibold text-slate-800 text-lg">No chats yet</h3>
             <p className="text-sm text-slate-500 mt-2 max-w-md leading-relaxed">
               Link your WhatsApp in Settings to receive customer inquiries. Once linked, new conversations will appear here.
             </p>
@@ -338,79 +338,23 @@ export default function ChatsTab({
     }
   };
 
-  const getMessageStyle = (m: any) => {
-    const isAgent = m.sender === "agent";
-    const text = m.content.toLowerCase();
-    
-    if (!isAgent) {
-      return {
-        bg: "bg-slate-100",
-        text: "text-slate-900",
-        border: "border-slate-200"
-      };
-    }
-    if (text.includes("order") || text.includes("₹")) {
-      return {
-        bg: "bg-emerald-50",
-        text: "text-emerald-900",
-        border: "border-emerald-200"
-      };
-    }
-    if (text.includes("system") || text.includes("error")) {
-      return {
-        bg: "bg-blue-50",
-        text: "text-blue-900",
-        border: "border-blue-200"
-      };
-    }
-    return {
-      bg: "bg-purple-50",
-      text: "text-purple-900",
-      border: "border-purple-200"
-    };
-  };
-
   return (
-    <div className="space-y-4 h-[calc(100vh-140px)] flex flex-col overflow-hidden text-left pb-4">
-      {/* Tab Header */}
-      <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 shrink-0">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-            Live Chats
-          </h1>
-          <p className="font-body text-sm text-slate-500 mt-1">
-            Monitor and override the Business Brain.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setShowInitiateModal(true)}
-            className="flex items-center gap-2 px-3.5 py-1.5 text-sm font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition-all duration-200 shadow-sm cursor-pointer"
-          >
-            <MessageSquare className="w-4 h-4" />
-            Start New Chat
-          </button>
-
-          <button
-            onClick={onRefresh}
-            disabled={loading}
-            className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all duration-200 shadow-sm"
-          >
-            {loading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <RefreshCw className="w-4 h-4" />
-            )}
-            Refresh
-          </button>
-        </div>
-      </div>
-
-      {/* Main split-pane content */}
-      <div className="flex-1 flex gap-0 items-stretch overflow-hidden min-h-0 bg-white border border-slate-200 rounded-xl shadow-sm">
-        {/* Left Column: Chat Conversation Threads list */}
-        <div className={`w-full md:w-80 flex flex-col border-r border-slate-200 shrink-0 bg-[#F8FAFC] ${selectedChatId ? "hidden md:flex" : "flex"}`}>
+    <div className="flex h-full min-h-0 bg-white text-left">
+      <div className="flex min-w-0 flex-1 overflow-hidden">
+        <div className={`w-full shrink-0 flex-col border-r border-slate-200 bg-white lg:w-[clamp(18rem,32%,25rem)] ${activeChat ? "hidden lg:flex" : "flex"}`}>
+          <div className="flex items-center justify-between px-4 pt-4">
+            <h1 className="font-display text-xl font-bold">Live Chats</h1>
+            <div className="flex items-center gap-1">
+              <button aria-label="Refresh chats" title="Refresh chats" onClick={onRefresh} disabled={loading}
+                className="rounded-full p-2 text-slate-500 hover:bg-slate-100">
+                <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
+              </button>
+              <button onClick={() => setShowInitiateModal(true)}
+                className="flex items-center gap-1.5 rounded-full bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800">
+                <MessageSquare className="size-4" /> New chat
+              </button>
+            </div>
+          </div>
           {/* Search bar */}
           <div className="p-3 border-b border-slate-200 bg-white shrink-0">
             <div className="relative">
@@ -447,7 +391,7 @@ export default function ChatsTab({
                     .toUpperCase();
                     
                   const selectionClass = isSelected
-                    ? "bg-white border-l-2 border-l-purple-500 shadow-sm"
+                    ? "bg-emerald-50 border-l-2 border-l-emerald-600"
                     : "hover:bg-slate-50 border-l-2 border-l-transparent";
 
                   // Semantic Status Dots (Mocked based on is_ai_paused for now)
@@ -455,14 +399,14 @@ export default function ChatsTab({
                   const statusColor = c.is_ai_paused ? "text-amber-500" : "text-emerald-500";
 
                   return (
-                    <div
+                    <button type="button" aria-pressed={isSelected}
                       key={c.id}
                       onClick={() => chooseChat(c.id)}
-                      className={`p-4 flex gap-3 cursor-pointer transition-all duration-200 select-none ${selectionClass}`}
+                      className={`w-full px-4 py-3 flex gap-3 cursor-pointer transition-all duration-200 select-none ${selectionClass}`}
                     >
                       {/* Customer avatar */}
                       <div className="relative">
-                        <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-sm shrink-0 border border-slate-100">
+                        <div className="w-11 h-11 rounded-full bg-teal-100 flex items-center justify-center text-teal-800 font-bold text-sm shrink-0 border border-slate-100">
                           {initials}
                         </div>
                         <StatusIcon className={`w-3.5 h-3.5 absolute -bottom-0.5 -right-0.5 bg-white rounded-full ${statusColor}`} />
@@ -484,7 +428,7 @@ export default function ChatsTab({
                           {c.last_message_content || "No messages sent yet"}
                         </p>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -515,55 +459,48 @@ export default function ChatsTab({
         </div>
 
         {/* Right Column: Chat thread detail */}
-        <div className={`flex-1 flex flex-col relative bg-white ${selectedChatId ? "flex" : "hidden md:flex"}`}>
+        <div className={`min-w-0 flex-1 flex-col relative bg-[#efeae2] ${activeChat ? "flex" : "hidden lg:flex"}`}>
           {activeChat && thread ? (
             <>
               {/* Header profile info */}
-              <div className="px-6 py-4 border-b border-slate-200 flex justify-between items-center shrink-0 bg-white">
-                <div className="flex items-center gap-3">
-                  <button
+              <div className="px-3 py-3 border-b border-slate-200 flex justify-between items-center gap-2 shrink-0 bg-white">
+                <div className="min-w-0 flex items-center gap-2">
+                  <button aria-label="Back to chats"
                     onClick={() => chooseChat(null)}
-                    className="md:hidden flex items-center justify-center p-1.5 text-slate-500 hover:text-slate-800 transition-colors border border-slate-200 rounded-lg hover:bg-slate-50 bg-white mr-1"
+                    className="lg:hidden flex items-center justify-center p-1.5 text-slate-500 hover:text-slate-800 transition-colors border border-slate-200 rounded-lg hover:bg-slate-50 bg-white mr-1"
                   >
                     <ArrowLeft className="w-4 h-4" />
                   </button>
-                  <div className="text-left">
-                    <h3 className="font-bold text-base text-slate-900">
+                  <div className="min-w-0 text-left">
+                    <h3 className="truncate font-bold text-base text-slate-900">
                       {activeChat.customer_name || "WhatsApp User"}
                     </h3>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs text-slate-500 flex items-center gap-1">
-                        <Phone className="w-3 h-3" />
+                      <span className="text-xs text-slate-500 truncate">
+                        <Phone className="inline mr-1 w-3 h-3" />
                         {displayPhone(activeChat.customer_phone)}
-                      </span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded">
-                        WhatsApp
                       </span>
                     </div>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-3">
-                  <span className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 px-2 py-1 rounded-md ${activeChat.is_ai_paused ? 'bg-amber-50 text-amber-700' : 'bg-purple-50 text-purple-700'}`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${activeChat.is_ai_paused ? 'bg-amber-500' : 'bg-purple-500'}`} />
-                    {activeChat.is_ai_paused ? "Needs Attention" : "AI Resolving"}
-                  </span>
+                <div className="flex shrink-0 items-center gap-3">
+                  <span className="hidden xl:inline text-xs text-slate-600">{activeChat.is_ai_paused ? "AI paused" : "AI enabled"}</span>
                   {/* AI Agent Pause Toggle Button */}
                   <button
                     onClick={() => onTogglePause(activeChat.id, !activeChat.is_ai_paused)}
                     className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors ${
                       activeChat.is_ai_paused
                         ? "border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-sm"
-                        : "border-red-200 bg-red-50 hover:bg-red-100 text-red-700 shadow-sm"
+                        : "border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 shadow-sm"
                     }`}
                   >
-                    {activeChat.is_ai_paused ? "Resume AI Bot" : "Stop AI Bot"}
+                    {activeChat.is_ai_paused ? "Resume AI" : "Pause AI"}
                   </button>
                 </div>
               </div>
 
               {/* Chat messages feed */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar bg-slate-50/30">
+              <div className="min-h-0 flex-1 overflow-y-auto px-[5%] py-5 space-y-2 custom-scrollbar" style={{backgroundImage:"radial-gradient(#dcd6cb 1px, transparent 1px)",backgroundSize:"18px 18px"}}>
                 {(thread.has_older || history) && (
                   <div className="flex flex-wrap justify-center gap-4 text-sm text-blue-700">
                     {thread.has_older && <button disabled={historyBusy} onClick={loadOlder}>
@@ -581,27 +518,11 @@ export default function ChatsTab({
                 ) : (
                   thread.messages.map((m, idx) => {
                     const isAgent = m.sender === "agent";
-                    const alignClass = isAgent ? "justify-end" : "justify-start";
-                    const borderRadius = isAgent ? "rounded-2xl rounded-br-sm" : "rounded-2xl rounded-bl-sm";
-                    const styles = getMessageStyle(m);
-
                     return (
-                      <div
-                        key={m.id || idx}
-                        className={`flex ${alignClass}`}
-                      >
-                        <div className={`flex flex-col max-w-[75%] ${isAgent ? 'items-end' : 'items-start'}`}>
-                          {isAgent && (
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 mr-1">
-                              Business Brain
-                            </span>
-                          )}
-                          <div className={`px-4 py-2.5 text-[14px] leading-relaxed shadow-sm border ${styles.bg} ${styles.text} ${styles.border} ${borderRadius}`}>
-                            {m.content}
-                          </div>
-                          <span className={`text-[10px] mt-1 font-medium text-slate-400 ${isAgent ? 'mr-1' : 'ml-1'}`}>
-                            {getFormatTimeOnly(m.created_at)}
-                          </span>
+                      <div key={m.id || idx} className={`flex ${isAgent ? "justify-end" : "justify-start"}`}>
+                        <div className={`max-w-[85%] rounded-xl px-3 py-2 text-[15px] leading-snug text-slate-900 shadow-sm ${isAgent ? "rounded-tr-sm bg-[#d9fdd3]" : "rounded-tl-sm bg-white"}`}>
+                          <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.content}</span>
+                          <time className="float-right ml-3 mt-1 text-[11px] text-slate-500">{getFormatTimeOnly(m.created_at)}</time>
                         </div>
                       </div>
                     );
@@ -613,11 +534,11 @@ export default function ChatsTab({
               {/* Chat outbox reply form */}
               <form 
                 onSubmit={handleSend}
-                className="p-4 border-t border-slate-200 bg-[#F8FAFC] shrink-0 flex gap-3 items-end"
+                className="p-3 bg-[#f0f2f5] shrink-0 flex gap-2 items-end"
               >
-                <div className="flex-1 bg-white rounded-xl border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-[#2563EB]/20 focus-within:border-[#2563EB] transition-all shadow-sm">
+                <div className="min-w-0 flex-1 bg-white rounded-3xl border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-[#2563EB]/20 focus-within:border-[#2563EB] transition-all shadow-sm">
                   <textarea
-                    placeholder="Type your manual reply..."
+                    placeholder="Type a message"
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     disabled={sendingReply}
@@ -634,8 +555,8 @@ export default function ChatsTab({
                 
                 <button
                   type="submit"
-                  disabled={sendingReply || !replyText.trim()}
-                  className="w-11 h-11 rounded-xl bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center shrink-0 transition-all disabled:opacity-50 disabled:hover:bg-slate-900 mb-0 shadow-sm"
+                  aria-label="Send message" disabled={sendingReply || !replyText.trim()}
+                  className="w-11 h-11 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white flex items-center justify-center shrink-0 transition-all disabled:opacity-50 disabled:hover:bg-slate-900 mb-0 shadow-sm"
                 >
                   {sendingReply ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -646,13 +567,13 @@ export default function ChatsTab({
               </form>
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-slate-50/50">
+            <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-[#f0f7f4] border-b-4 border-emerald-600">
               <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mb-4 border border-slate-200">
-                <MessageSquare className="w-6 h-6 text-slate-300" />
+                <MessageSquare className="w-7 h-7 text-emerald-700" />
               </div>
-              <h3 className="font-semibold text-slate-700">No conversation selected</h3>
+              <h3 className="font-semibold text-slate-700">WhatsApp inbox</h3>
               <p className="text-sm text-slate-500 mt-1 max-w-xs">
-                Select a chat from the sidebar to view messages, order history, and reply manually.
+                Choose a conversation to read messages, pause AI replies or respond yourself.
               </p>
             </div>
           )}

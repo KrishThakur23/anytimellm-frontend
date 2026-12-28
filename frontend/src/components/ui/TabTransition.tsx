@@ -13,6 +13,7 @@ export default function TabTransition({ tabKey, children }: TabTransitionProps) 
     <AnimatePresence mode="wait">
       <motion.div
         key={tabKey}
+        className={tabKey === "chats" || tabKey === "playground" ? "h-full min-h-0" : undefined}
         initial={{ opacity: 0, x: 12, filter: "blur(4px)" }}
         animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
         exit={{ opacity: 0, x: -12, filter: "blur(4px)" }}

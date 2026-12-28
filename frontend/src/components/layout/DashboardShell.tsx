@@ -33,8 +33,9 @@ export default function DashboardShell({
   children,
 }: DashboardShellProps) {
 
+  const workspace = tab === "chats" || tab === "playground";
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC] text-slate-900 relative">
+    <div className="h-dvh overflow-hidden flex bg-[#F8FAFC] text-slate-900 relative">
       {/* 1. Left Sidebar Navigation */}
       <Sidebar
         activeBusiness={activeBusiness}
@@ -46,10 +47,10 @@ export default function DashboardShell({
       />
 
       {/* 2. Main Content Center */}
-      <main className="flex-1 flex flex-col h-screen overflow-hidden relative z-10">
+      <main className="min-w-0 flex-1 flex flex-col pt-[69px] md:pt-0 overflow-hidden relative z-10">
         {/* Top Header Area */}
-        <header className="h-16 border-b border-slate-200 bg-white flex items-center justify-between px-4 sm:px-8 shrink-0 z-20">
-          <div className="flex-1">
+        <header className="h-16 border-b border-slate-200 bg-white hidden md:flex items-center justify-between px-4 sm:px-8 shrink-0 z-20">
+          <div className="flex-1 min-w-0">
             <UniversalSearch />
           </div>
           
@@ -65,7 +66,7 @@ export default function DashboardShell({
               <div className="w-7 h-7 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold text-xs">
                 {activeBusiness.name.charAt(0).toUpperCase()}
               </div>
-              <span className="text-sm font-medium text-slate-700">{activeBusiness.name}</span>
+              <span className="max-w-32 truncate text-sm font-medium text-slate-700">{activeBusiness.name}</span>
               <ChevronDown className="w-4 h-4 text-slate-400" />
             </button>
 
@@ -76,9 +77,9 @@ export default function DashboardShell({
         </header>
 
         {/* Scrollable Center Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-8 relative custom-scrollbar" data-lenis-prevent>
+        <div className={workspace ? "min-h-0 flex flex-1 flex-col" : "flex-1 overflow-y-auto p-4 sm:p-8 relative custom-scrollbar"} data-lenis-prevent>
           <ErrorBanner message={error} onDismiss={onDismissError} />
-          <div className="max-w-5xl mx-auto w-full">
+          <div className={workspace ? "min-h-0 flex-1" : "max-w-5xl mx-auto w-full"}>
             {children}
           </div>
         </div>

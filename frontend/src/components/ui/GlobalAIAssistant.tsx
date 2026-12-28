@@ -100,7 +100,7 @@ export default function GlobalAIAssistant() {
   return (
     <>
       {/* Floating Action Button */}
-      <div className="fixed bottom-6 right-6 z-[100] flex flex-col items-end gap-4">
+      {pathname !== "/dashboard" && <div className="fixed bottom-6 right-6 z-[100] flex flex-col items-end gap-4">
         
         {/* Helper Tooltip removed as chat is hidden on homepage */}
 
@@ -112,11 +112,11 @@ export default function GlobalAIAssistant() {
         >
           {isOpen ? <ChevronDown className="w-6 h-6" /> : <MessageSquare className="w-6 h-6" />}
         </button>
-      </div>
+      </div>}
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-24 right-6 w-[360px] h-[550px] bg-white rounded-2xl shadow-2xl border border-slate-200 z-[100] flex flex-col overflow-hidden animate-in slide-in-from-bottom-5 fade-in duration-300">
+        <div className="fixed bottom-20 right-3 w-[min(360px,94vw)] h-[min(550px,75dvh)] bg-white rounded-2xl shadow-2xl border border-slate-200 z-[100] flex flex-col overflow-hidden animate-in slide-in-from-bottom-5 fade-in duration-300">
           
           {/* Header */}
           <div className="bg-[#128C7E] px-4 py-4 flex items-center justify-between shrink-0">
