@@ -45,8 +45,32 @@ export default function ChatsTab({
   onPageChange,
 }: ChatsTabProps) {
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
+  const [history, setHistory] = useState<{id: string; messages: Conversation["messages"]; has_older: boolean} | null>(null);
+  const [historyBusy, setHistoryBusy] = useState(false);
+  const [historyError, setHistoryError] = useState(false);
+  const historyRequest = useRef(0);
+  const resetHistory = () => {
+    historyRequest.current++;
+    setHistory(null);
+    setHistoryBusy(false);
+    setHistoryError(false);
+  };
+  const chooseChat = (id: string | null) => {
+    resetHistory();
+    setSelectedChatId(id);
+  };
   const [searchQuery, setSearchQuery] = useState("");
-  const [replyText, setReplyText] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const replyText = selectedChatId ? drafts[selectedChatId] ?? "" : "";
+  const setReplyText = (text: string) => {
+    if (!selectedChatId) return;
+    setDrafts(previous => {
+      const next = { ...previous };
+      if (text) next[selectedChatId] = text;
+      else delete next[selectedChatId];
+      return next;
+    });
+  };
   const [sendingReply, setSendingReply] = useState(false);
 
   // States for initiating a new chat
@@ -60,6 +84,7 @@ export default function ChatsTab({
   const threadEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (history) return;
     if (threadEndRef.current && threadEndRef.current.parentElement) {
       const container = threadEndRef.current.parentElement;
       container.scrollTo({
@@ -67,7 +92,7 @@ export default function ChatsTab({
         behavior: "smooth"
       });
     }
-  }, [selectedChatId, chats]);
+  }, [selectedChatId, chats, history]);
 
   const handleInitiateChat = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,7 +115,7 @@ export default function ChatsTab({
       setShowInitiateModal(false);
       
       // Auto-select the newly created chat conversation & refresh parent feed list
-      setSelectedChatId(newConv.id);
+      chooseChat(newConv.id);
       onRefresh();
     } catch (err: any) {
       setInitiateError(err.message || "Failed to initiate new conversation.");
@@ -245,6 +270,25 @@ export default function ChatsTab({
 
   const activeChat = chats.find(c => c.id === selectedChatId);
 
+  const thread = history && history.id === activeChat?.id ? history : activeChat;
+  const loadOlder = async () => {
+    if (!thread?.messages.length || historyBusy) return;
+    const requestId = ++historyRequest.current;
+    setHistoryBusy(true);
+    setHistoryError(false);
+    try {
+      const page = await api.getOlderMessages(businessId, thread.id, thread.messages[0].id);
+      if (requestId === historyRequest.current) {
+        setHistory({id: thread.id, ...page});
+        threadEndRef.current?.parentElement?.scrollTo({top: 0});
+      }
+    } catch {
+      if (requestId === historyRequest.current) setHistoryError(true);
+    } finally {
+      if (requestId === historyRequest.current) setHistoryBusy(false);
+    }
+  };
+
   const filteredChats = chats.filter(c => {
     const name = (c.customer_name || "").toLowerCase();
     const phone = (c.customer_phone || "").toLowerCase();
@@ -254,7 +298,7 @@ export default function ChatsTab({
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!replyText.trim() || !selectedChatId) return;
+    if (sendingReply || !replyText.trim() || !selectedChatId) return;
 
     setSendingReply(true);
     try {
@@ -413,7 +457,7 @@ export default function ChatsTab({
                   return (
                     <div
                       key={c.id}
-                      onClick={() => setSelectedChatId(c.id)}
+                      onClick={() => chooseChat(c.id)}
                       className={`p-4 flex gap-3 cursor-pointer transition-all duration-200 select-none ${selectionClass}`}
                     >
                       {/* Customer avatar */}
@@ -472,13 +516,13 @@ export default function ChatsTab({
 
         {/* Right Column: Chat thread detail */}
         <div className={`flex-1 flex flex-col relative bg-white ${selectedChatId ? "flex" : "hidden md:flex"}`}>
-          {activeChat ? (
+          {activeChat && thread ? (
             <>
               {/* Header profile info */}
               <div className="px-6 py-4 border-b border-slate-200 flex justify-between items-center shrink-0 bg-white">
                 <div className="flex items-center gap-3">
                   <button
-                    onClick={() => setSelectedChatId(null)}
+                    onClick={() => chooseChat(null)}
                     className="md:hidden flex items-center justify-center p-1.5 text-slate-500 hover:text-slate-800 transition-colors border border-slate-200 rounded-lg hover:bg-slate-50 bg-white mr-1"
                   >
                     <ArrowLeft className="w-4 h-4" />
@@ -520,13 +564,22 @@ export default function ChatsTab({
 
               {/* Chat messages feed */}
               <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar bg-slate-50/30">
-                {activeChat.messages.length === 0 ? (
+                {(thread.has_older || history) && (
+                  <div className="flex flex-wrap justify-center gap-4 text-sm text-blue-700">
+                    {thread.has_older && <button disabled={historyBusy} onClick={loadOlder}>
+                      {historyBusy ? "Loading…" : "Older messages"}
+                    </button>}
+                    {history && <button onClick={resetHistory}>Back to latest</button>}
+                    {historyError && <span role="alert">Could not load history. Try again.</span>}
+                  </div>
+                )}
+                {thread.messages.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 p-8">
                     <MessageSquare className="w-12 h-12 text-slate-200 mb-2" />
                     <span className="text-sm font-medium">No messages yet.</span>
                   </div>
                 ) : (
-                  activeChat.messages.map((m, idx) => {
+                  thread.messages.map((m, idx) => {
                     const isAgent = m.sender === "agent";
                     const alignClass = isAgent ? "justify-end" : "justify-start";
                     const borderRadius = isAgent ? "rounded-2xl rounded-br-sm" : "rounded-2xl rounded-bl-sm";
@@ -571,7 +624,7 @@ export default function ChatsTab({
                     className="w-full max-h-32 bg-transparent border-none px-4 py-3 text-[14px] focus:outline-none text-slate-900 placeholder:text-slate-400 resize-none overflow-y-auto"
                     rows={1}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !e.shiftKey) {
+                      if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                         e.preventDefault();
                         handleSend(e);
                       }

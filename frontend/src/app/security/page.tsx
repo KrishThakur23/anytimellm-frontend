@@ -22,14 +22,14 @@ export default function SecurityPage() {
         <div className="mb-6 inline-flex items-center gap-1.5 border border-emerald-200/50 bg-emerald-50/50 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm">
           <Shield className="w-3.5 h-3.5 text-emerald-600" />
           <span className="text-[10px] tracking-[0.2em] text-emerald-700 uppercase font-bold">
-            ENTERPRISE GRADE SECURITY
+            WORKSPACE SECURITY
           </span>
         </div>
         <h1 className="font-display text-4xl md:text-5xl lg:text-6xl tracking-tight text-slate-900 mt-2 mb-6 leading-[1.1] font-extrabold">
-          Your business data is safe with us.
+          How to protect your workspace.
         </h1>
         <p className="text-base md:text-xl text-slate-500 max-w-2xl mx-auto mb-12 leading-relaxed font-medium">
-          We treat your catalog, customer chats, and business knowledge with the highest level of security. We never train public AI models on your private data.
+          Manage who can access your account, review documents before sharing, and check your linked devices regularly.
         </p>
       </section>
 
@@ -40,9 +40,9 @@ export default function SecurityPage() {
           <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center mb-6">
             <Lock className="w-6 h-6 text-emerald-600" />
           </div>
-          <h3 className="font-display text-xl font-bold text-slate-900 mb-3">Data Isolation & Encryption</h3>
+          <h3 className="font-display text-xl font-bold text-slate-900 mb-3">Workspace access</h3>
           <p className="text-slate-600 leading-relaxed text-sm">
-            All data is encrypted in transit using TLS 1.3 and at rest using AES-256. Your business knowledge base is strictly isolated using vector partitioning, no other customer can ever access your data.
+            Your dashboard uses a signed login token. Sign out on shared computers and use a unique password for your account.
           </p>
         </div>
 
@@ -50,9 +50,9 @@ export default function SecurityPage() {
           <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center mb-6">
             <Key className="w-6 h-6 text-emerald-600" />
           </div>
-          <h3 className="font-display text-xl font-bold text-slate-900 mb-3">Zero Public Model Training</h3>
+          <h3 className="font-display text-xl font-bold text-slate-900 mb-3">AI processing</h3>
           <p className="text-slate-600 leading-relaxed text-sm">
-            We partner with foundational model providers (like OpenAI) under strict enterprise agreements. Your prompts, catalogs, and customer conversations are explicitly opted out of model training.
+            The assistant may send customer messages and relevant excerpts from your documents to an AI provider to generate replies. Avoid uploading passwords, payment details or private records.
           </p>
         </div>
 
@@ -60,9 +60,9 @@ export default function SecurityPage() {
           <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center mb-6">
             <Server className="w-6 h-6 text-emerald-600" />
           </div>
-          <h3 className="font-display text-xl font-bold text-slate-900 mb-3">Reliable Infrastructure</h3>
+          <h3 className="font-display text-xl font-bold text-slate-900 mb-3">Service continuity</h3>
           <p className="text-slate-600 leading-relaxed text-sm">
-            Hosted on secure cloud infrastructure with 99.9% uptime SLA. We maintain automated daily backups of all catalogs and configurations to ensure you never lose your setup.
+            Keep the original files you upload. If the assistant is unavailable, reply to customers directly from your phone.
           </p>
         </div>
 
@@ -72,7 +72,7 @@ export default function SecurityPage() {
           </div>
           <h3 className="font-display text-xl font-bold text-slate-900 mb-3">Your WhatsApp Login</h3>
           <p className="text-slate-600 leading-relaxed text-sm">
-            You link WhatsApp by scanning a QR code, so you never share a verification code with us. The login is kept apart from your dashboard account and deleted as soon as you unlink.
+            Scan the QR code only in your own workspace. Review Linked Devices on your phone and remove sessions you do not recognize.
           </p>
         </div>
 
@@ -81,16 +81,13 @@ export default function SecurityPage() {
       {/* Compliance Checklist */}
       <section className="px-6 md:px-12 max-w-3xl mx-auto w-full z-10 mb-32">
         <div className="bg-slate-900 rounded-3xl p-8 md:p-12 text-white">
-          <h3 className="font-display text-2xl font-bold mb-8">Security Checklist</h3>
+          <h3 className="font-display text-2xl font-bold mb-8">Workspace checklist</h3>
           <div className="space-y-4">
             {[
-              "Enterprise-grade AES-256 Encryption at rest",
-              "TLS 1.3 Encryption in transit",
-              "Strict Vector Database Partitioning per customer",
-              "WhatsApp logins deleted when you unlink",
-              "SSRF Protection for URL Ingestion",
-              "Zero Public Model Training Policy",
-              "Automated Daily Backups"
+              "Review which files the assistant can send to customers.",
+              "Check the phone number linked to your workspace.",
+              "Remove unused WhatsApp sessions from your phone.",
+              "Keep a separate copy of your catalog and source documents."
             ].map((item, idx) => (
               <div key={idx} className="flex items-start gap-4 border-b border-slate-800 pb-4 last:border-0 last:pb-0">
                 <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />

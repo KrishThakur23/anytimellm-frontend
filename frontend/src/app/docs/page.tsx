@@ -107,7 +107,7 @@ export default function DocsPage() {
           <div className="space-y-4">
             <h4 className="font-mono text-xs font-bold text-slate-700 uppercase tracking-widest">1. Create a workspace item</h4>
             <div className="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto shadow-sm">
-              <pre>{`POST /api/business/catalog
+              <pre>{`POST /api/businesses/{business_id}/catalog
 Headers:
   Authorization: Bearer <your-api-token>
   Content-Type: application/json
@@ -125,15 +125,11 @@ Body:
           <div className="space-y-4 mt-8">
             <h4 className="font-mono text-xs font-bold text-slate-700 uppercase tracking-widest">2. Ingest document via url</h4>
             <div className="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto shadow-sm">
-              <pre>{`POST /api/business/ingest/url
-Headers:
-  Authorization: Bearer <your-api-token>
-  Content-Type: application/json
+              <pre>{`POST /api/ingest/url
+Authorization: Bearer <your-access-token>
+Content-Type: application/x-www-form-urlencoded
 
-Body:
-{
-  "url": "https://yoursite.com/shipping-policy"
-}`}</pre>
+business_id=<workspace-uuid>&url=https%3A%2F%2Fyoursite.com%2Fshipping-policy`}</pre>
             </div>
           </div>
         </div>
@@ -153,7 +149,7 @@ Body:
         <aside className="lg:col-span-3">
           <div className="sticky top-24 space-y-1">
             <div className="px-4 py-3 mb-4">
-              <span className="font-display text-xs font-bold text-slate-400 uppercase tracking-widest">Documentation</span>
+              <h1 className="font-display text-xs font-bold text-slate-400 uppercase tracking-widest">Documentation</h1>
             </div>
             {sections.map((section) => (
               <button

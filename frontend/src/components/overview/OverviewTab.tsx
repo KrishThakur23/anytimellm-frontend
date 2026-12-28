@@ -32,7 +32,7 @@ interface OverviewTabProps {
     revenue_today: number;
     orders_count: number;
     chats_count: number;
-    ai_resolution_rate: number;
+    ai_resolution_rate: number | null;
   };
 }
 
@@ -179,9 +179,9 @@ export default function OverviewTab({
               <div>
                 <div className="flex items-center gap-2 text-slate-500 mb-1">
                   <Bot className="w-4 h-4" />
-                  <span className="text-sm font-semibold">AI Resolution</span>
+                  <span className="text-sm font-semibold">Closed with AI enabled</span>
                 </div>
-                <p className="font-display text-2xl font-bold text-slate-900">{stats?.ai_resolution_rate ?? 100}%</p>
+                <p className="font-display text-2xl font-bold text-slate-900">{stats?.ai_resolution_rate == null ? "—" : `${stats.ai_resolution_rate}%`}</p>
               </div>
             </div>
           </div>

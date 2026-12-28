@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { watchChats } from "@/lib/chatStream";
 import { api, BACKEND_URL } from "@/lib/api";
 import type { Business, CatalogItem, DocumentInfo, ChatMessage, Order, Conversation, Message } from "@/lib/api";
 import { Loader2 } from "lucide-react";
@@ -69,7 +70,7 @@ export default function Dashboard() {
   const [savingCatalog, setSavingCatalog] = useState(false);
 
   // Chat/Playground States
-  const [chatPhone, setChatPhone] = useState("15550199");
+  const chatSession = useRef<string | undefined>(undefined);
   const [chatInput, setChatInput] = useState("");
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [sendingChat, setSendingChat] = useState(false);
@@ -139,72 +140,62 @@ export default function Dashboard() {
   useEffect(() => {
     if (!activeBusiness) return;
     
-    let timer: any = null;
-    let eventSource: EventSource | null = null;
-    
+    if (tab !== "chats" && tab !== "orders") return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const businessId = activeBusiness.id;
+    let timer: ReturnType<typeof setTimeout>;
+    let busy = false;
+    let pending = false;
+    let polling = tab === "orders";
+
+    const refresh = async () => {
+      if (signal.aborted) return;
+      if (busy) {
+        pending = true;
+        return;
+      }
+      busy = true;
+      try {
+        if (tab === "chats") {
+          const data = await api.getChats(businessId, chatsPage, 10);
+          if (signal.aborted) return;
+          setChats(data.items);
+          setChatsTotal(data.total);
+        } else {
+          const data = await api.getOrders(businessId, ordersPage, 10);
+          if (signal.aborted) return;
+          setOrders(data.items);
+          setOrdersTotal(data.total);
+        }
+      } catch (err) {
+        if (!signal.aborted) console.error("Dashboard update failed", err);
+      } finally {
+        busy = false;
+        if (!signal.aborted && (pending || polling)) {
+          clearTimeout(timer);
+          timer = setTimeout(refresh, pending ? 250 : 5000);
+          pending = false;
+        }
+      }
+    };
+
     if (tab === "chats") {
-      // Connect to Server-Sent Events for real-time reactive updates
-      const token = localStorage.getItem("anytimellm-token") || "";
-      const sseUrl = `${BACKEND_URL}/api/businesses/${activeBusiness.id}/chats/stream?token=${encodeURIComponent(token)}`;
-      
-      console.log("Establishing real-time SSE chat stream...");
-      eventSource = new EventSource(sseUrl);
-      
-      eventSource.onmessage = (event) => {
-        if (event.data === "refresh") {
-          console.log("Real-time message received via SSE. Refreshing chats...");
-          api.getChats(activeBusiness.id, chatsPage, 10)
-            .then(data => {
-              setChats(data.items);
-              setChatsTotal(data.total);
-            })
-            .catch(err => console.error("Real-time chats update failed:", err));
-        }
+      const token = localStorage.getItem("anytimellm-token");
+      if (!token) return;
+      const url = `${BACKEND_URL}/api/businesses/${businessId}/chats/stream`;
+      const fallback = () => {
+        if (signal.aborted) return;
+        polling = true;
+        void refresh();
       };
-      
-      eventSource.onerror = (err) => {
-        console.error("SSE connection error, falling back to 5s polling:", err);
-        
-        // Safely close using the event target/currentTarget to stop the browser's auto-retry loop
-        const target = (err.currentTarget || err.target) as EventSource | null;
-        if (target) {
-          try {
-            target.close();
-          } catch (e) {}
-        }
-        if (eventSource) {
-          try {
-            eventSource.close();
-          } catch (e) {}
-          eventSource = null;
-        }
-        
-        // Fallback polling in case of connection drop (only register once)
-        if (!timer) {
-          timer = setInterval(() => {
-            api.getChats(activeBusiness.id, chatsPage, 10)
-              .then(data => {
-                setChats(data.items);
-                setChatsTotal(data.total);
-              })
-              .catch(err => console.error("Fallback chats update failed:", err));
-          }, 5000);
-        }
-      };
-    } else if (tab === "orders") {
-      timer = setInterval(() => {
-        api.getOrders(activeBusiness.id, ordersPage, 10)
-          .then(data => {
-            setOrders(data.items);
-            setOrdersTotal(data.total);
-          })
-          .catch(err => console.error("Silent background orders refresh failed:", err));
-      }, 5000);
+      void watchChats(url, token, signal, refresh).then(fallback, fallback);
+    } else {
+      timer = setTimeout(refresh, 5000);
     }
-    
     return () => {
-      if (timer) clearInterval(timer);
-      if (eventSource) eventSource.close();
+      controller.abort();
+      clearTimeout(timer);
     };
   }, [tab, activeBusiness, chatsPage, ordersPage]);
 
@@ -348,6 +339,7 @@ export default function Dashboard() {
           const exists = newMsg.id ? c.messages.some(m => m.id === newMsg.id) : false;
           return {
             ...c,
+            is_ai_paused: true,
             last_message_content: content,
             messages: exists ? c.messages : [...c.messages, newMsg]
           };
@@ -508,7 +500,8 @@ export default function Dashboard() {
     ]);
 
     try {
-      const reply = await api.chatWithAgent(activeBusiness.id, promptText, chatPhone);
+      const { session_token, ...reply } = await api.chatWithAgent(activeBusiness.id, promptText, chatSession.current);
+      chatSession.current = session_token;
       
       setAgentLogs(prev => [
         ...prev,
@@ -564,6 +557,7 @@ export default function Dashboard() {
       tab={tab}
       onTabChange={setTab}
       onLogout={() => {
+        void api.logout().catch(() => console.warn("Could not end the server session."));
         setActiveBusiness(null);
         localStorage.removeItem("anytimellm-active-business-id");
         localStorage.removeItem("anytimellm-token");
@@ -629,8 +623,12 @@ export default function Dashboard() {
         )}
         {tab === "playground" && (
           <PlaygroundTab
-            chatPhone={chatPhone}
-            setChatPhone={setChatPhone}
+            onReset={() => {
+              chatSession.current = undefined;
+              setChatMessages([]);
+              setChatInput("");
+              setAgentLogs([]);
+            }}
             chatInput={chatInput}
             setChatInput={setChatInput}
             chatMessages={chatMessages}
@@ -677,11 +675,7 @@ export default function Dashboard() {
           />
         )}
         {tab === "analytics" && (
-          <AnalyticsTab
-            orders={orders}
-            chats={chats}
-            catalog={catalog}
-          />
+          <AnalyticsTab key={activeBusiness.id} businessId={activeBusiness.id} />
         )}
       </TabTransition>
     </DashboardShell>

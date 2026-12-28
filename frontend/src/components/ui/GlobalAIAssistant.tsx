@@ -1,6 +1,6 @@
 "use client";
 
-import { BACKEND_URL } from "@/lib/api";
+import { api } from "@/lib/api";
 import React, { useState, useEffect, useRef } from "react";
 import { MessageSquare, X, Send, User, Bot, Sparkles, ChevronDown, Loader2 } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
@@ -15,7 +15,8 @@ export default function GlobalAIAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
-  const chatId = useRef("");
+  const chatId = useRef(0);
+  const sessionToken = useRef<string | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(false);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -28,7 +29,8 @@ export default function GlobalAIAssistant() {
       router.push("/register");
       return;
     }
-    chatId.current = "Web-" + crypto.randomUUID();
+    chatId.current++;
+    sessionToken.current = undefined;
     setInput("");
     setMessages([{ id: "1", sender: "ai", text: "Try your business assistant here. What would you like to ask?" }]);
     setIsOpen(true);
@@ -66,19 +68,9 @@ export default function GlobalAIAssistant() {
         router.push("/login");
         return;
       }
-      const res = await fetch(`${BACKEND_URL}/api/chat/${businessId}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          content: userText,
-          customer_phone: session
-        })
-      });
-
-      if (!res.ok) throw new Error("API failed");
-
-      const data = await res.json();
+      const data = await api.chatWithAgent(businessId, userText, sessionToken.current);
       if (session !== chatId.current) return;
+      sessionToken.current = data.session_token;
       setMessages((prev) => [
         ...prev,
         { id: Date.now().toString(), sender: "ai", text: data.content || "Sorry, I couldn't process that." }
@@ -87,7 +79,7 @@ export default function GlobalAIAssistant() {
       if (session !== chatId.current) return;
       setMessages((prev) => [
         ...prev,
-        { id: Date.now().toString(), sender: "ai", text: "Error connecting to AI server. Please make sure the backend is running." }
+        { id: Date.now().toString(), sender: "ai", text: "Could not send that message. Try again or reopen the assistant to start a new chat." }
       ]);
     } finally {
       setIsLoading(false);

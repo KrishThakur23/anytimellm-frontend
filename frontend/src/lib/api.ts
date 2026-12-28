@@ -174,6 +174,7 @@ export interface Conversation {
   customer_phone?: string;
   last_message_content?: string;
   messages: Message[];
+  has_older?: boolean;
   is_ai_paused: boolean;
 }
 
@@ -233,6 +234,7 @@ export const api = {
   // Authentication methods
   async loginWithGoogle(credential: string, businessName?: string): Promise<{ is_registered: boolean, access_token?: string, business_id?: string }> {
     const res = await fetch(`${BACKEND_URL}/api/auth/google`, {
+      credentials: "include",
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ credential, business_name: businessName }),
@@ -253,6 +255,7 @@ export const api = {
 
   async login(email: string, password: string): Promise<{ access_token: string, business_id: string }> {
     const res = await fetch(`${BACKEND_URL}/api/auth/login`, {
+      credentials: "include",
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
@@ -271,6 +274,7 @@ export const api = {
 
   async register(businessName: string, email: string, password: string): Promise<{ access_token: string, business_id: string }> {
     const res = await fetch(`${BACKEND_URL}/api/auth/register`, {
+      credentials: "include",
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ business_name: businessName, email, password }),
@@ -394,7 +398,7 @@ export const api = {
     revenue_today: number;
     orders_count: number;
     chats_count: number;
-    ai_resolution_rate: number;
+    ai_resolution_rate: number | null;
   }> {
     const res = await fetch(`${BACKEND_URL}/api/businesses/${businessId}/stats`, {
       headers: getHeaders(),
@@ -422,11 +426,11 @@ export const api = {
   },
 
   // Public Agent endpoint (Anonymous Web widget) - doesn't need Bearer headers
-  async chatWithAgent(businessId: string, content: string, customerPhone: string): Promise<ChatMessage> {
+  async chatWithAgent(businessId: string, content: string, sessionToken?: string): Promise<ChatMessage & { session_token: string }> {
     const res = await fetch(`${BACKEND_URL}/api/chat/${businessId}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content, customer_phone: customerPhone }),
+      body: JSON.stringify({ content, session_token: sessionToken }),
     });
     if (!res.ok) {
       const err = await res.json();
@@ -462,6 +466,18 @@ export const api = {
     });
     if (!res.ok) throw new Error("Failed to fetch WhatsApp chats.");
     return res.json();
+  },
+
+  getAnalytics(businessId: string) {
+    return request<{
+      revenue: number; orderCount: number; totalChats: number; paused: number;
+      topItems: {name: string; revenue: number; quantity: number}[];
+    }>("GET", `/api/businesses/${businessId}/analytics`);
+  },
+
+  getOlderMessages(businessId: string, conversationId: string, before: string) {
+    return request<{messages: Message[]; has_older: boolean}>("GET",
+      `/api/businesses/${businessId}/chats/${conversationId}/history?before=${encodeURIComponent(before)}`);
   },
 
   async sendChatMessage(businessId: string, conversationId: string, content: string): Promise<Message> {
@@ -573,16 +589,9 @@ export const api = {
   addLeadContact: (contact: Omit<LeadContact, "id">) => request<LeadContact>("POST", "/api/leads/contacts", contact),
   removeLeadContact: (id: string) => request<void>("DELETE", `/api/leads/contacts/${id}`),
 
-  async upgradePlan(planType: string): Promise<any> {
-    const res = await fetch(`${BACKEND_URL}/api/billing/upgrade`, {
-      method: "POST",
-      headers: getHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ plan_type: planType }),
+  async logout() {
+    await fetch(`${BACKEND_URL}/api/auth/logout`, {
+      method: "POST", headers: getHeaders(), credentials: "include", keepalive: true,
     });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || "Failed to upgrade subscription.");
-    }
-    return res.json();
   },
 };

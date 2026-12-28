@@ -52,10 +52,11 @@ export default function WhatsAppLinkCard({ onLinked }: WhatsAppLinkCardProps) {
 
   const { link, error } = state;
   useEffect(() => {
+    if (busy) return;
     const delay = !link && !error ? 0 : link && !IDLE.includes(link.status) ? ACTIVE_POLL_MS : IDLE_POLL_MS;
     const timer = setTimeout(() => update(api.getWhatsAppLink), delay);
     return () => clearTimeout(timer);
-  }, [link, error, state, update]);
+  }, [busy, link, error, state, update]);
 
   const isLinked = link?.status === "linked";
   const announceLinked = useEffectEvent(() => onLinked?.());

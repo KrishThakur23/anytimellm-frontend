@@ -1,66 +1,31 @@
 "use client";
 
-import React, { useMemo } from "react";
-import { 
-  LineChart, 
-  TrendingUp, 
-  Bot, 
-  ShoppingBag, 
-  DollarSign, 
-  ArrowUpRight,
-  ArrowDownRight,
-  Activity,
-  Users
-} from "lucide-react";
-import type { Order, Conversation, CatalogItem } from "@/lib/api";
+import React, { useEffect, useState } from "react";
+import { LineChart, TrendingUp, Bot, ShoppingBag, IndianRupee, Activity } from "lucide-react";
+import { api } from "@/lib/api";
 
-interface AnalyticsTabProps {
-  orders: Order[];
-  chats: Conversation[];
-  catalog: CatalogItem[];
-}
+export default function AnalyticsTab({ businessId }: { businessId: string }) {
+  const [stats, setStats] = useState<Awaited<ReturnType<typeof api.getAnalytics>> | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
-export default function AnalyticsTab({ orders, chats, catalog }: AnalyticsTabProps) {
-  const stats = useMemo(() => {
-    // Orders & Revenue
-    const completedOrders = orders.filter(o => o.status !== "cancelled");
-    const totalRevenue = completedOrders.reduce((sum, order) => {
-      const orderTotal = order.details.items.reduce((itemSum, item) => itemSum + ((item.price || 0) * item.quantity), 0);
-      return sum + orderTotal;
-    }, 0);
-
-    // AI Resolution
-    const totalChats = chats.length;
-    const resolvedChats = chats.filter(c => c.status === "resolved");
-    const aiResolved = resolvedChats.filter(c => !c.is_ai_paused).length;
-    const aiResolutionRate = resolvedChats.length > 0 
-      ? Math.round((aiResolved / resolvedChats.length) * 100) 
-      : 0;
-
-    // Top Items
-    const itemCounts: Record<string, { name: string; revenue: number; quantity: number }> = {};
-    completedOrders.forEach(order => {
-      order.details.items.forEach(item => {
-        if (!itemCounts[item.name]) {
-          itemCounts[item.name] = { name: item.name, revenue: 0, quantity: 0 };
-        }
-        itemCounts[item.name].quantity += item.quantity;
-        itemCounts[item.name].revenue += (item.price || 0) * item.quantity;
-      });
+  useEffect(() => {
+    let active = true;
+    api.getAnalytics(businessId).then(data => {
+      if (active) setStats(data);
+    }).catch(() => {
+      if (active) setFailed(true);
     });
+    return () => { active = false; };
+  }, [businessId, attempt]);
 
-    const topItems = Object.values(itemCounts)
-      .sort((a, b) => b.revenue - a.revenue)
-      .slice(0, 5);
-
-    return {
-      revenue: totalRevenue,
-      orderCount: completedOrders.length,
-      aiResolutionRate,
-      topItems,
-      totalChats
-    };
-  }, [orders, chats]);
+  if (failed) return <p role="alert">Could not load analytics. <button className="underline" onClick={() => {
+    setFailed(false);
+    setAttempt(value => value + 1);
+  }}>Retry</button></p>;
+  if (!stats) return <p role="status">Loading analytics…</p>;
+  const enabled = stats.totalChats - stats.paused;
+  const percentEnabled = stats.totalChats ? Math.round(100 * enabled / stats.totalChats) : 0;
 
   return (
     <div className="space-y-6 text-left pb-12">
@@ -70,7 +35,7 @@ export default function AnalyticsTab({ orders, chats, catalog }: AnalyticsTabPro
           Analytics & Performance
         </h1>
         <p className="font-body text-sm text-slate-500 mt-1 max-w-2xl">
-          Track your revenue, popular products, and how well your Business Brain is handling customer conversations.
+          Confirmed orders created in the last 30 days and the current status of open WhatsApp chats.
         </p>
       </div>
 
@@ -79,28 +44,28 @@ export default function AnalyticsTab({ orders, chats, catalog }: AnalyticsTabPro
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Total Sales Volume</p>
+              <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Confirmed order value</p>
               <h3 className="text-3xl font-display font-bold text-slate-900">
-                ${stats.revenue.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                ₹{stats.revenue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </h3>
             </div>
             <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100">
-              <DollarSign className="w-5 h-5" />
+              <IndianRupee className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-4 flex items-center text-sm font-medium text-emerald-600 bg-emerald-50 w-max px-2 py-1 rounded-md">
             <TrendingUp className="w-4 h-4 mr-1" />
-            +14.2% from last week
+            Includes only items with recorded prices
           </div>
         </div>
 
-        {/* AI Resolution Rate */}
+        {/* Chats with AI enabled */}
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">AI Resolution Rate</p>
+              <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Chats with AI enabled</p>
               <h3 className="text-3xl font-display font-bold text-slate-900">
-                {stats.aiResolutionRate}%
+                {enabled}
               </h3>
             </div>
             <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center text-purple-600 border border-purple-100">
@@ -109,7 +74,7 @@ export default function AnalyticsTab({ orders, chats, catalog }: AnalyticsTabPro
           </div>
           <div className="mt-4 flex items-center text-sm font-medium text-purple-600 bg-purple-50 w-max px-2 py-1 rounded-md">
             <Activity className="w-4 h-4 mr-1" />
-            Based on {stats.totalChats} total chats
+            Out of {stats.totalChats} open WhatsApp chats
           </div>
         </div>
 
@@ -117,7 +82,7 @@ export default function AnalyticsTab({ orders, chats, catalog }: AnalyticsTabPro
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Completed Orders</p>
+              <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Confirmed orders</p>
               <h3 className="text-3xl font-display font-bold text-slate-900">
                 {stats.orderCount}
               </h3>
@@ -127,8 +92,8 @@ export default function AnalyticsTab({ orders, chats, catalog }: AnalyticsTabPro
             </div>
           </div>
           <div className="mt-4 flex items-center text-sm font-medium text-blue-600 bg-blue-50 w-max px-2 py-1 rounded-md">
-            <ArrowUpRight className="w-4 h-4 mr-1" />
-            +8.5% from last week
+            <ShoppingBag className="w-4 h-4 mr-1" />
+            Excludes pending and cancelled orders
           </div>
         </div>
       </div>
@@ -154,7 +119,7 @@ export default function AnalyticsTab({ orders, chats, catalog }: AnalyticsTabPro
                   <tr>
                     <th className="py-3 px-5">Item Name</th>
                     <th className="py-3 px-5 text-right">Qty Sold</th>
-                    <th className="py-3 px-5 text-right">Revenue</th>
+                    <th className="py-3 px-5 text-right">Order value</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -167,7 +132,7 @@ export default function AnalyticsTab({ orders, chats, catalog }: AnalyticsTabPro
                         {item.quantity}
                       </td>
                       <td className="py-3 px-5 text-right text-emerald-600 text-sm font-bold">
-                        ${item.revenue.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        ₹{item.revenue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </td>
                     </tr>
                   ))}
@@ -177,42 +142,42 @@ export default function AnalyticsTab({ orders, chats, catalog }: AnalyticsTabPro
           </div>
         </div>
 
-        {/* AI Performance Breakdown */}
+        {/* WhatsApp status Breakdown */}
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
           <div className="p-5 border-b border-slate-100 bg-[#F8FAFC]">
             <h2 className="font-bold text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
               <Bot className="w-4 h-4 text-purple-500" />
-              AI Performance
+              WhatsApp status
             </h2>
           </div>
           <div className="p-6 flex flex-col justify-center h-full">
              <div className="space-y-6">
                 <div>
                   <div className="flex justify-between text-sm font-bold mb-2">
-                    <span className="text-slate-700">Autonomous Responses</span>
-                    <span className="text-purple-600">{stats.aiResolutionRate}%</span>
+                    <span className="text-slate-700">AI enabled</span>
+                    <span className="text-purple-600">{enabled}</span>
                   </div>
                   <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
                     <div 
                       className="bg-purple-500 h-full transition-all" 
-                      style={{ width: `${stats.aiResolutionRate}%` }}
+                      style={{ width: `${percentEnabled}%` }}
                     />
                   </div>
-                  <p className="text-xs text-slate-500 mt-2 font-medium">Conversations fully resolved without human intervention.</p>
+                  <p className="text-xs text-slate-500 mt-2 font-medium">The assistant can reply in these chats.</p>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-sm font-bold mb-2">
-                    <span className="text-slate-700">Human Handoffs</span>
-                    <span className="text-amber-600">{100 - stats.aiResolutionRate}%</span>
+                    <span className="text-slate-700">AI paused</span>
+                    <span className="text-amber-600">{stats.paused}</span>
                   </div>
                   <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
                     <div 
                       className="bg-amber-400 h-full transition-all" 
-                      style={{ width: `${100 - stats.aiResolutionRate}%` }}
+                      style={{ width: `${stats.totalChats ? 100 - percentEnabled : 0}%` }}
                     />
                   </div>
-                  <p className="text-xs text-slate-500 mt-2 font-medium">Conversations requiring a human agent to pause AI and step in.</p>
+                  <p className="text-xs text-slate-500 mt-2 font-medium">Check these conversations for messages awaiting a reply.</p>
                 </div>
              </div>
           </div>
