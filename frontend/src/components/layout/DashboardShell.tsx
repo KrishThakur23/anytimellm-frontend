@@ -35,7 +35,7 @@ export default function DashboardShell({
 
   const workspace = tab === "chats" || tab === "playground";
   return (
-    <div className="h-dvh overflow-hidden flex bg-[#F8FAFC] text-slate-900 relative">
+    <div data-dashboard-shell className="fixed inset-0 h-dvh overflow-hidden flex bg-[#F8FAFC] text-slate-900 relative">
       {/* 1. Left Sidebar Navigation */}
       <Sidebar
         activeBusiness={activeBusiness}
@@ -77,7 +77,7 @@ export default function DashboardShell({
         </header>
 
         {/* Scrollable Center Content */}
-        <div className={workspace ? "min-h-0 flex flex-1 flex-col" : "flex-1 overflow-y-auto p-4 sm:p-8 relative custom-scrollbar"} data-lenis-prevent>
+        <div className={workspace ? "min-h-0 flex flex-1 flex-col" : "min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 sm:p-8 relative custom-scrollbar"} data-lenis-prevent>
           <ErrorBanner message={error} onDismiss={onDismissError} />
           <div className={workspace ? "min-h-0 flex-1" : "max-w-5xl mx-auto w-full"}>
             {children}

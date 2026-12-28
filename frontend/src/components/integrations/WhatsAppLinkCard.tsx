@@ -16,6 +16,7 @@ const REASONS: Record<string, string> = {
   failed: "WhatsApp didn't complete the link. Try again with a new code.",
   unreachable: "Couldn't reach WhatsApp. Try again in a minute.",
   logged_out: "AnytimeLLM was removed from Linked devices on your phone. Scan a new code to link it again.",
+  already_linked: "This number is linked to another account. Unlink it there first, then scan a new code here.",
   moved: "This number was linked to another workspace, so it was disconnected here.",
   remove_on_phone: "Unlinked here, but WhatsApp couldn't be told. On your phone, open Linked devices and remove AnytimeLLM.",
   replaced: "This link was opened somewhere else, so it stopped here. Reconnect to use it here again.",

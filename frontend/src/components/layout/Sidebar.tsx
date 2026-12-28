@@ -53,7 +53,7 @@ export default function Sidebar({
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-[#F8FAFC] border-r border-slate-200">
-      <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col relative z-10" data-lenis-prevent>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain custom-scrollbar flex flex-col relative z-10" data-lenis-prevent>
         {/* Workspace Identity */}
         <div className="px-5 pt-5 pb-1 [@media(max-height:720px)]:pt-3">
           <div className="flex items-center gap-3 mb-2">
@@ -121,11 +121,7 @@ export default function Sidebar({
 
       {/* Bottom Actions */}
       <div className="border-t border-slate-200 bg-[#F8FAFC] px-2 py-2 shrink-0">
-        <div className="flex items-center justify-between px-2 text-xs font-semibold text-emerald-800">
-          <button className="py-2 hover:underline"
-            onClick={() => { setMobileMenuOpen(false); window.dispatchEvent(new Event("open-ai-assistant")); }}>
-            Ask assistant
-          </button>
+        <div className="flex items-center justify-center px-2 text-xs font-semibold text-emerald-800">
           <a href="https://wa.me/919315549695" target="_blank" rel="noopener noreferrer"
             className="py-2 hover:underline">WhatsApp support</a>
         </div>
@@ -143,7 +139,7 @@ export default function Sidebar({
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex w-64 flex-col shrink-0">
+      <aside className="hidden md:flex h-full min-h-0 overflow-hidden w-64 flex-col shrink-0">
         {sidebarContent}
       </aside>
 
