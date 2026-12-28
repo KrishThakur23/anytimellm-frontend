@@ -145,7 +145,9 @@ export interface Lead {
   id: string;
   interest: string;
   value: number | null;
-  status: 'new' | 'contacted';
+  status: 'new' | 'contacted' | 'won' | 'lost';
+  follow_up_on: string | null;
+  notes: string | null;
   customer_name: string | null;
   customer_phone: string;
   assigned_name: string | null;
@@ -581,9 +583,14 @@ export const api = {
   saveClassPlaces: (places: Pick<CalendarSettings["feed"], "default_places" | "class_places">) =>
     request<CalendarSettings>("PUT", "/api/calendar/feed/places", places),
 
-  getLeads: (page: number, limit: number) =>
-    request<{ items: Lead[]; total: number }>("GET", `/api/leads?page=${page}&limit=${limit}`),
-  setLeadStatus: (id: string, status: Lead["status"]) => request<Lead>("PATCH", `/api/leads/${id}`, { status }),
+  getLeads: (page: number, limit: number, filters: { stage: string; sort: string; today: string; q: string }) => {
+    const query = new URLSearchParams({ ...filters, page: String(page), limit: String(limit) });
+    return request<{ items: Lead[]; total: number; counts: Record<string, number>; open_value: number }>(
+      "GET", `/api/leads?${query}`
+    );
+  },
+  updateLead: (id: string, changes: Partial<Pick<Lead, "status" | "follow_up_on" | "notes">>) =>
+    request<Lead>("PATCH", `/api/leads/${id}`, changes),
   assignLead: (id: string, contactId: string) => request<Lead>("POST", `/api/leads/${id}/assign/${contactId}`),
   getLeadContacts: () => request<LeadContact[]>("GET", "/api/leads/contacts"),
   addLeadContact: (contact: Omit<LeadContact, "id">) => request<LeadContact>("POST", "/api/leads/contacts", contact),
