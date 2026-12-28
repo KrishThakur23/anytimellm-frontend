@@ -88,7 +88,8 @@ export default function RegisterPage() {
   useEffect(() => {
     const initGoogle = () => {
       if (typeof window !== "undefined" && (window as any).google) {
-        const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "mock-google-client-id.apps.googleusercontent.com";
+        const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+        if (!clientId) return;
         (window as any).google.accounts.id.initialize({
           client_id: clientId,
           callback: handleGoogleCallback,
@@ -194,7 +195,7 @@ export default function RegisterPage() {
         >
           <div>
             <span className="text-[10px] tracking-[0.2em] text-violet-600 uppercase font-bold">PHASE 01</span>
-            <h3 className="text-2xl tracking-tight text-slate-900 font-extrabold mt-1 mb-3">Create Workspace</h3>
+            <h1 className="text-2xl tracking-tight text-slate-900 font-extrabold mt-1 mb-3">Create Workspace</h1>
             <p className="text-sm font-medium text-slate-500 mb-6 leading-relaxed">
               Set up your AI assistant and secure workspace for your brand. Type details to spin up metadata and vector namespace.
             </p>

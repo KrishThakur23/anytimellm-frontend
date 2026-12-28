@@ -8,8 +8,7 @@ import { BACKEND_URL } from "@/lib/api";
 import type { ChatMessage } from "@/lib/api";
 
 interface PlaygroundTabProps {
-  chatPhone: string;
-  setChatPhone: (val: string) => void;
+  onReset: () => void;
   chatInput: string;
   setChatInput: (val: string) => void;
   chatMessages: ChatMessage[];
@@ -20,8 +19,7 @@ interface PlaygroundTabProps {
 }
 
 export default function PlaygroundTab({
-  chatPhone,
-  setChatPhone,
+  onReset,
   chatInput,
   setChatInput,
   chatMessages,
@@ -41,10 +39,6 @@ export default function PlaygroundTab({
       );
     }
   }, []);
-
-  const handleClearLogs = () => {
-    alert("Clearing simulated test trails.");
-  };
 
   return (
     <div className="space-y-8 h-[calc(100vh-140px)] flex flex-col overflow-hidden text-left">
@@ -69,19 +63,10 @@ export default function PlaygroundTab({
               <span className="font-mono text-[9px] text-slate-700 uppercase tracking-widest font-bold">Chatbot Simulator</span>
             </div>
             
-            {/* Phone simulator */}
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[9px] text-slate-400 uppercase tracking-wider font-bold">
-                Customer Phone No:
-              </span>
-              <input
-                type="text"
-                value={chatPhone}
-                onChange={(e) => setChatPhone(e.target.value)}
-                className="bg-white border border-slate-200 rounded-none px-2 py-1.5 text-base text-slate-800 font-mono w-24 text-center focus:outline-none focus:ring-1 focus:ring-[#25D366] focus:border-[#25D366] transition-all duration-205"
-                style={{ borderRadius: 6 }}
-              />
-            </div>
+            <button type="button" disabled={sendingChat} onClick={onReset}
+              className="text-sm font-semibold text-emerald-800 disabled:opacity-50">
+              New chat
+            </button>
           </div>
 
           {/* Operational logs status bar */}
@@ -195,18 +180,16 @@ export default function PlaygroundTab({
               
               <div className="flex justify-between items-center px-1 font-mono text-base">
                 <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={handleClearLogs}
-                    className="font-mono text-[9px] text-slate-450 hover:text-slate-700 transition-colors flex items-center gap-1 uppercase tracking-wider cursor-pointer bg-transparent border-0 font-bold"
-                  >
-                    <span className="material-symbols-outlined text-[14px]">clear_all</span> Clear
-                  </button>
-                  <button
-                    type="button"
-                    className="font-mono text-[9px] text-slate-455 hover:text-slate-700 transition-colors flex items-center gap-1 uppercase tracking-wider cursor-pointer bg-transparent border-0 font-bold"
-                  >
-                    <span className="material-symbols-outlined text-[14px]">bookmark_border</span> Save
+                  <button type="button" disabled={!chatMessages.length} onClick={() => {
+                    const text = chatMessages.map(m => m.sender + ": " + m.content).join("\n\n");
+                    const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = "chat.txt";
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                  }} className="text-xs text-slate-600 disabled:opacity-50">
+                    Save transcript
                   </button>
                 </div>
                 <div className="font-mono text-[9px] text-slate-400 uppercase tracking-widest hidden sm:flex items-center gap-1">
