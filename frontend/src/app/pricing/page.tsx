@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Script from "next/script";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import Header from "@/components/layout/Header";
@@ -10,6 +11,33 @@ import { Check, ArrowRight, Star, ShieldCheck } from "lucide-react";
 import FloatingParticles from "@/components/effects/FloatingParticles";
 
 export default function PricingPage() {
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const checkoutEnabled = process.env.NEXT_PUBLIC_CHECKOUT_ENABLED === "true";
+
+  async function purchase(name: string) {
+    if (busy || !ready) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      const order = await api.checkout(name.toUpperCase(), billingPeriod === "monthly" ? 1 : 12);
+      const { Razorpay } = window as Window & {
+        Razorpay?: new (options: Record<string, unknown>) => { open(): void };
+      };
+      if (!Razorpay) throw new Error("Checkout unavailable");
+      new Razorpay({
+        ...order,
+        name: "AnytimeLLM",
+        description: name + " prepaid, no automatic renewal",
+        handler: () => setNotice("Awaiting payment verification. Check your dashboard before paying again."),
+        modal: { ondismiss: () => setBusy(false) },
+      }).open();
+    } catch (error) {
+      setBusy(false);
+      setNotice(error instanceof Error ? error.message : "Checkout unavailable");
+    }
+  }
   const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">("monthly");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
@@ -92,6 +120,11 @@ export default function PricingPage() {
   return (
     <div className="min-h-screen bg-white text-slate-900 relative flex flex-col justify-between overflow-x-hidden">
       <FloatingParticles />
+      {isLoggedIn && checkoutEnabled && (
+        <Script src="https://checkout.razorpay.com/v1/checkout.js"
+          onReady={() => setReady(true)} onError={() => setNotice("Checkout failed to load.")} />
+      )}
+      {notice && <p role="status" className="fixed bottom-6 left-4 right-4 z-[100] rounded-xl bg-slate-900 p-4 text-center text-white">{notice}</p>}
       <Header />
 
       {/* Decorative Background Glows */}
@@ -217,6 +250,11 @@ export default function PricingPage() {
                     Create workspace
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
+                ) : checkoutEnabled ? (
+                  <button disabled={busy || !ready} onClick={() => purchase(plan.name)}
+                    className="w-full rounded-xl bg-emerald-700 py-3 text-white disabled:opacity-60">
+                    Pay ₹{(Number(plan.price.replace(",", "")) * (billingPeriod === "monthly" ? 1 : 12)).toLocaleString("en-IN")} once
+                  </button>
                 ) : (
                   <Link
                     href="/dashboard"

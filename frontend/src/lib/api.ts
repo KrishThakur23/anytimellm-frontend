@@ -231,6 +231,7 @@ async function requestWhatsAppLink(method: string, path = ""): Promise<WhatsAppL
 }
 
 export const api = {
+  checkout: (plan_type: string, months: number) => request<{key: string; order_id: string; currency: string; amount: number}>("POST", "/api/billing/upgrade", {plan_type, months}),
   // Authentication methods
   async loginWithGoogle(credential: string, businessName?: string): Promise<{ is_registered: boolean, access_token?: string, business_id?: string }> {
     const res = await fetch(`${BACKEND_URL}/api/auth/google`, {
