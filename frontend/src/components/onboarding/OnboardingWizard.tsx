@@ -1,318 +1,289 @@
 "use client";
 
-import React, { useCallback, useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { api } from "@/lib/api";
-import type { Business } from "@/lib/api";
-import { Loader2, Send, UploadCloud, ArrowRight, Sparkles } from "lucide-react";
+import { useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Loader2,
+  UploadCloud,
+  X,
+} from "lucide-react";
+import { api, type Business } from "@/lib/api";
 import WhatsAppLinkCard from "@/components/integrations/WhatsAppLinkCard";
 
-interface OnboardingWizardProps {
+interface Props {
   activeBusiness: Business;
-  onComplete: (updatedBiz: Business) => void;
+  onComplete: (business: Business) => void;
 }
 
-type ChatStep = "ASK_NAME" | "ASK_INDUSTRY" | "UPLOAD_CATALOG" | "SCAN_QR" | "FINISHED";
+const industries = [
+  "Retail",
+  "Restaurant",
+  "Salon",
+  "Grocery",
+  "Clothing",
+  "General (others)",
+];
+const field =
+  "mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-normal focus:border-violet-600 focus:ring-2 focus:ring-violet-100";
+const primary =
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 py-3 font-semibold text-white hover:bg-violet-800 disabled:opacity-60";
 
-interface ChatMessage {
-  id: string;
-  sender: "agent" | "user";
-  text: string;
-  action?: "UPLOAD" | "QR" | "FINISH";
-}
+export default function OnboardingWizard({
+  activeBusiness: business,
+  onComplete,
+}: Props) {
+  const [connect, setConnect] = useState(
+    business.onboarding_status === "whatsapp",
+  );
+  const [name, setName] = useState(business.name || "");
+  const [industry, setIndustry] = useState(business.business_type || "");
+  const [file, setFile] = useState<File | null>(null);
+  const [uploaded, setUploaded] = useState("");
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
 
-export default function OnboardingWizard({ activeBusiness, onComplete }: OnboardingWizardProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "1",
-      sender: "agent",
-      text: "Welcome to AnytimeLLM. I'm your AI onboarding assistant. Let's get your autonomous sales agent set up in under 2 minutes.\n\nFirst, what is the name of your business?"
-    }
-  ]);
-  const [input, setInput] = useState("");
-  const [chatStep, setChatStep] = useState<ChatStep>("ASK_NAME");
-  const [loading, setLoading] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
-
-  // Data Collected
-  const [businessName, setBusinessName] = useState(activeBusiness.name || "");
-  const [industry, setIndustry] = useState(activeBusiness.business_type || "");
-
-  const endOfMessagesRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (endOfMessagesRef.current && endOfMessagesRef.current.parentElement) {
-      const container = endOfMessagesRef.current.parentElement;
-      container.scrollTo({
-        top: container.scrollHeight,
-        behavior: "smooth"
-      });
-    }
-  }, [messages, isTyping]);
-
-  // The WhatsApp card loads after its message and changes height at each step, so keep it in view.
-  const followCard = useCallback((card: HTMLDivElement) => {
-    const observer = new ResizeObserver(() => card.scrollIntoView({ behavior: "smooth", block: "start" }));
-    observer.observe(card);
-    return () => observer.disconnect();
-  }, []);
-
-  const addAgentMessage = (text: string, action?: "UPLOAD" | "QR" | "FINISH", delayMs = 1000) => {
-    setIsTyping(true);
-    setTimeout(() => {
-      setMessages(prev => [...prev, { id: Date.now().toString(), sender: "agent", text, action }]);
-      setIsTyping(false);
-    }, delayMs);
-  };
-
-  const handleWhatsAppLinked = () => {
-    if (chatStep !== "SCAN_QR") return;
-    setChatStep("FINISHED");
-    addAgentMessage("Awesome! WhatsApp is linked. Your AI agent is now deployed and ready to handle customer inquiries 24/7. Shall we enter your mission control dashboard?", "FINISH");
-  };
-
-  const selectIndustry = (opt: string) => {
-    setMessages(prev => [...prev, { id: Date.now().toString(), sender: "user", text: opt }]);
-    setIndustry(opt);
-    setChatStep("UPLOAD_CATALOG");
-    addAgentMessage(
-      `Perfect. I've configured the baseline settings for a **${opt}** business.\n\nNow, please upload your catalog, menu, or pricing document so I can learn about your products and answer customer questions accurately.`,
-      "UPLOAD"
-    );
-  };
-
-  const handleSend = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (!input.trim() || chatStep === "UPLOAD_CATALOG" || chatStep === "SCAN_QR" || chatStep === "FINISHED") return;
-
-    const userText = input.trim();
-    setInput("");
-    setMessages(prev => [...prev, { id: Date.now().toString(), sender: "user", text: userText }]);
-
-    if (chatStep === "ASK_NAME") {
-      setBusinessName(userText);
-      setChatStep("ASK_INDUSTRY");
-      addAgentMessage(`Great name, **${userText}**! What industry are you in? (e.g., Restaurant, Retail, Salon, SaaS)`);
-    }
-  };
-
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setLoading(true);
-    // Optimistic UI for file upload
-    setMessages(prev => [...prev, { id: Date.now().toString(), sender: "user", text: `Uploaded: ${file.name}` }]);
-
+  async function save(finish: boolean) {
+    if (busy) return;
+    setError("");
+    if (!name.trim()) return setError("Enter a business name to continue.");
     try {
-      await api.uploadFile(activeBusiness.id, file, businessName, industry);
-      setLoading(false);
-      setChatStep("SCAN_QR");
-      addAgentMessage(`Got it! I've successfully analyzed **${file.name}** and indexed your products into my vector memory.\n\nFinally, let's link your WhatsApp. You can also do this later in Settings.`, "QR", 1500);
-    } catch (err: any) {
-      setLoading(false);
-      const errMsg = err.message || "";
-      if (errMsg.includes("This file doesn't appear to contain information about your business. Please upload a menu, catalog, service list, brochure, FAQ, or other business document.")) {
-        addAgentMessage(`This file doesn't appear to contain information about your business. Please upload a menu, catalog, service list, brochure, FAQ, or other business document.\n\nNow, please upload your catalog, menu, or pricing document so I can learn about your products and answer customer questions accurately.`, "UPLOAD");
-      } else {
-        addAgentMessage(`Hmm, there was an issue uploading the file: ${err.message}. Please try again.`, "UPLOAD");
+      if (file) {
+        setBusy("Processing document…");
+        const doc = await api.uploadFile(
+          business.id,
+          file,
+          name.trim(),
+          industry || "General (others)",
+        );
+        if (doc.status !== "completed")
+          throw new Error(
+            "Couldn’t process this document. Try another file or remove it to continue.",
+          );
+        // If saving the profile fails, retry only the settings request.
+        setUploaded(file.name);
+        setFile(null);
       }
-    }
-  };
-
-  const handleFinish = async () => {
-    setLoading(true);
-    try {
-      await api.updateBusinessSettings(activeBusiness.id, {
-        name: businessName,
-        business_type: industry,
-        onboarding_status: "completed"
+      setBusy("Saving…");
+      const saved = await api.updateBusinessSettings(business.id, {
+        name: name.trim(),
+        business_type: industry || null,
+        onboarding_status: finish ? "completed" : "whatsapp",
       });
-      const freshBiz = await api.getMyBusiness();
-      onComplete(freshBiz);
+      if (finish) onComplete(saved);
+      else {
+        setConnect(true);
+        window.scrollTo(0, 0);
+      }
     } catch (err) {
-      console.error("Failed to complete onboarding:", err);
-      setLoading(false);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Couldn’t save your setup. Please try again.",
+      );
+    } finally {
+      setBusy("");
     }
-  };
+  }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row relative overflow-hidden">
-      {/* Left side branding / visual panel */}
-      <div className="hidden md:flex flex-col w-1/3 bg-surface-1 border-r border-surface-border p-12 justify-between relative z-10">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-widest uppercase text-primary">AnytimeLLM</h1>
-          <p className="mt-4 text-sm text-slate-500">Autonomous Sales Agents</p>
-        </div>
-
-        <div className="space-y-8">
-          <div className={`transition-opacity duration-500 ${chatStep === "ASK_NAME" || chatStep === "ASK_INDUSTRY" ? "opacity-100" : "opacity-30"}`}>
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-3 font-bold">1</div>
-            <h3 className="font-bold">Business Profile</h3>
-            <p className="text-sm text-slate-500">Tell us what you do.</p>
-          </div>
-          <div className={`transition-opacity duration-500 ${chatStep === "UPLOAD_CATALOG" ? "opacity-100" : "opacity-30"}`}>
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-3 font-bold">2</div>
-            <h3 className="font-bold">Knowledge Base</h3>
-            <p className="text-sm text-slate-500">Train your agent on your products.</p>
-          </div>
-          <div className={`transition-opacity duration-500 ${chatStep === "SCAN_QR" || chatStep === "FINISHED" ? "opacity-100" : "opacity-30"}`}>
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-3 font-bold">3</div>
-            <h3 className="font-bold">Channel Connection</h3>
-            <p className="text-sm text-slate-500">Go live on WhatsApp instantly.</p>
-          </div>
-        </div>
-
-        <p className="text-base text-slate-400">&copy; {new Date().getFullYear()} AnytimeLLM Inc.</p>
-      </div>
-
-      {/* Right side Chatbot interface */}
-      <div className="flex-1 flex flex-col h-screen relative z-10 bg-background">
-        {/* Chat Messages Area */}
-        <div className="flex-1 overflow-y-auto p-6 md:p-12 space-y-6">
-          <AnimatePresence initial={false}>
-            {messages.map((msg) => (
-              <motion.div
-                key={msg.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className={`flex w-full ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
+    <main className="min-h-dvh bg-slate-50 px-4 py-6 text-slate-900 sm:py-12">
+      <div className="mx-auto max-w-2xl">
+        <header className="mb-6 flex items-center justify-between">
+          <span className="text-xl font-extrabold tracking-tight">
+            Anytime<span className="text-violet-700">LLM</span>
+          </span>
+          <span className="text-sm text-slate-600">
+            Step {connect ? 2 : 1} of 2
+          </span>
+        </header>
+        <ol className="mb-5 grid grid-cols-2 gap-3 text-sm font-medium">
+          {["Business details", "WhatsApp"].map((title, i) => (
+            <li
+              key={title}
+              aria-current={Number(connect) === i ? "step" : undefined}
+              className={
+                i === 0 || connect ? "text-violet-700" : "text-slate-500"
+              }
+            >
+              <div
+                className={`mb-2 h-1 rounded-full ${i === 0 || connect ? "bg-violet-600" : "bg-slate-200"}`}
+              />
+              {connect && !i && <Check className="mr-1 inline size-4" />}
+              {title}
+            </li>
+          ))}
+        </ol>
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-9">
+          <h1 className="break-words text-2xl font-bold tracking-tight sm:text-3xl">
+            {connect ? "Connect WhatsApp" : "Set up your workspace"}
+          </h1>
+          {connect ? (
+            <>
+              <p className="mb-6 mt-2 break-words text-sm leading-6 text-slate-600">
+                Details saved for <strong>{name.trim()}</strong>. Link a number
+                now or open the dashboard and connect later from Settings.
+              </p>
+              <WhatsAppLinkCard />
+            </>
+          ) : (
+            <form
+              id="profile"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void save(false);
+              }}
+            >
+              <p className="mb-6 mt-2 text-sm leading-6 text-slate-600">
+                Only your business name is required. You can edit these details
+                later.
+              </p>
+              <fieldset
+                disabled={!!busy}
+                className="min-w-0 space-y-5 text-sm font-semibold"
               >
-                {msg.sender === "agent" && (
-                  <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mr-3 shrink-0">
-                    <Sparkles className="w-4 h-4" />
-                  </div>
-                )}
-
-                <div className={`max-w-[80%] md:max-w-[60%] p-4 rounded-2xl text-sm leading-relaxed ${msg.sender === "user"
-                    ? "bg-primary text-white rounded-tr-sm"
-                    : "bg-surface-1 border border-surface-border text-foreground rounded-tl-sm"
-                  }`}>
-                  <p className="whitespace-pre-wrap">{msg.text}</p>
-
-                  {/* Action UI injected inside agent message */}
-                  {msg.action === "UPLOAD" && (
-                    <div className="mt-4 p-6 border-2 border-dashed border-surface-border rounded-xl bg-surface-0 flex flex-col items-center justify-center text-center">
-                      <input
-                        type="file"
-                        ref={fileInputRef}
-                        onChange={handleFileUpload}
-                        className="hidden"
-                        accept=".pdf,.csv,.txt,.docx"
-                      />
-                      {loading ? (
-                        <>
-                          <Loader2 className="w-8 h-8 animate-spin text-primary mb-2" />
-                          <span className="text-base font-semibold text-slate-500">Uploading and Analyzing...</span>
-                        </>
-                      ) : (
-                        <>
-                          <UploadCloud className="w-8 h-8 text-primary mb-2" />
-                          <button
-                            onClick={() => fileInputRef.current?.click()}
-                            className="px-4 py-2 bg-primary text-white text-base font-bold rounded-lg hover:bg-primary-hover transition-colors"
-                          >
-                            Browse Files
-                          </button>
-                          <span className="text-sm text-slate-400 mt-2">PDF, CSV, TXT up to 10MB</span>
-                        </>
+                <label className="block">
+                  Business name
+                  <input
+                    required
+                    autoComplete="organization"
+                    maxLength={255}
+                    className={field}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                </label>
+                <label className="block">
+                  Industry{" "}
+                  <span className="font-normal text-slate-500">(optional)</span>
+                  <select
+                    className={field}
+                    value={industry}
+                    onChange={(e) => setIndustry(e.target.value)}
+                  >
+                    <option value="">Select an industry</option>
+                    {industry && !industries.includes(industry) && (
+                      <option>{industry}</option>
+                    )}
+                    {industries.map((item) => (
+                      <option key={item}>{item}</option>
+                    ))}
+                  </select>
+                </label>
+                <div>
+                  Business document{" "}
+                  <span className="font-normal text-slate-500">(optional)</span>
+                  <p className="mb-3 mt-1 font-normal leading-5 text-slate-600">
+                    Give your assistant a menu, price list or FAQ to answer
+                    customer questions.
+                  </p>
+                  {uploaded || file ? (
+                    <div className="flex items-center gap-3 rounded-xl bg-violet-50 p-3 text-violet-900">
+                      <span className="min-w-0 flex-1 break-all">
+                        {uploaded ? "Added: " + uploaded : file?.name}
+                      </span>
+                      {file && (
+                        <button
+                          type="button"
+                          aria-label="Remove file"
+                          className="p-2"
+                          onClick={() => {
+                            setFile(null);
+                            setError("");
+                          }}
+                        >
+                          <X size={18} />
+                        </button>
                       )}
                     </div>
-                  )}
-
-                  {msg.action === "QR" && (
-                    <div ref={followCard} className="mt-4 p-4 sm:p-6 scroll-mt-6 border border-surface-border rounded-xl bg-surface-0">
-                      <WhatsAppLinkCard onLinked={handleWhatsAppLinked} />
-                    </div>
-                  )}
-
-                  {msg.action === "FINISH" && (
-                    <div className="mt-4">
-                      <button
-                        onClick={handleFinish}
-                        disabled={loading}
-                        className="w-full py-3 bg-primary text-white font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-primary-hover transition-colors shadow-lg"
-                      >
-                        {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Go to Dashboard"}
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-                    </div>
+                  ) : (
+                    <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-dashed border-violet-300 bg-violet-50/50 p-5 text-violet-700 hover:bg-violet-50 focus-within:ring-2">
+                      <UploadCloud size={22} /> Choose a file
+                      <span className="text-xs font-normal text-slate-600">
+                        PDF, DOCX, TXT or CSV · Up to 24 MB
+                      </span>
+                      <input
+                        className="sr-only"
+                        type="file"
+                        accept=".pdf,.csv,.txt,.docx"
+                        onChange={(e) => {
+                          const picked = e.target.files?.[0];
+                          e.target.value = "";
+                          if (!picked) return;
+                          if (!/\.(pdf|csv|txt|docx)$/i.test(picked.name))
+                            return setError(
+                              "Choose a PDF, DOCX, TXT or CSV file.",
+                            );
+                          if (
+                            picked.size === 0 ||
+                            picked.size > 24 * 1024 * 1024
+                          )
+                            return setError(
+                              "Choose a non-empty file up to 24 MB.",
+                            );
+                          setError("");
+                          setFile(picked);
+                        }}
+                      />
+                    </label>
                   )}
                 </div>
-              </motion.div>
-            ))}
-
-            {isTyping && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex w-full justify-start">
-                <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mr-3 shrink-0">
-                  <Sparkles className="w-4 h-4" />
-                </div>
-                <div className="p-4 rounded-2xl bg-surface-1 border border-surface-border text-foreground rounded-tl-sm flex items-center gap-1">
-                  <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, delay: 0 }} className="w-1.5 h-1.5 bg-slate-400 rounded-full" />
-                  <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, delay: 0.2 }} className="w-1.5 h-1.5 bg-slate-400 rounded-full" />
-                  <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, delay: 0.4 }} className="w-1.5 h-1.5 bg-slate-400 rounded-full" />
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-          <div ref={endOfMessagesRef} />
-        </div>
-
-        {/* Input Area */}
-        <div className="p-6 bg-surface-0 border-t border-surface-border animate-fade-in">
-          {chatStep === "ASK_INDUSTRY" ? (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="max-w-3xl mx-auto flex flex-wrap gap-3 justify-center py-2"
-            >
-              {["Retail", "Restaurant", "Salon", "Grocery", "General (others)"].map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => selectIndustry(opt)}
-                  className="px-6 py-3 bg-surface-1 border border-surface-border text-foreground hover:bg-primary hover:text-white hover:border-primary font-bold rounded-full shadow-sm transition-all transform hover:-translate-y-0.5 cursor-pointer active:scale-95 text-sm"
-                >
-                  {opt}
-                </button>
-              ))}
-            </motion.div>
-          ) : (
-            <form onSubmit={handleSend} className="max-w-3xl mx-auto relative flex items-center">
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={
-                  chatStep === "ASK_NAME" ? "Enter your business name..." :
-                    "Follow the assistant's instructions above..."
-                }
-                disabled={chatStep === "UPLOAD_CATALOG" || chatStep === "SCAN_QR" || chatStep === "FINISHED"}
-                className="w-full bg-surface-1 border border-surface-border focus:border-primary focus:ring-1 focus:ring-primary text-foreground pl-6 pr-14 py-4 rounded-full outline-none transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-              />
-              <button
-                type="submit"
-                disabled={!input.trim() || chatStep === "UPLOAD_CATALOG" || chatStep === "SCAN_QR" || chatStep === "FINISHED"}
-                className="absolute right-2 w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Send className="w-4 h-4 ml-1" />
-              </button>
+              </fieldset>
             </form>
           )}
-
-          <div className="text-center mt-4">
-            <button
-              onClick={handleFinish}
-              disabled={loading}
-              className="text-slate-400 hover:text-slate-600 text-sm font-mono uppercase tracking-wider transition-colors"
+          {error && (
+            <p
+              role="alert"
+              className="mt-4 break-words rounded-xl bg-red-50 p-3 text-sm text-red-800"
             >
-              {chatStep === "SCAN_QR" ? "Link WhatsApp Later" : "Skip Onboarding"}
+              {error}
+            </p>
+          )}
+          <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-5 text-sm sm:flex-row-reverse sm:items-center sm:justify-between">
+            <button
+              disabled={!!busy}
+              className={primary}
+              type={connect ? "button" : "submit"}
+              form={connect ? undefined : "profile"}
+              onClick={connect ? () => save(true) : undefined}
+            >
+              {busy ? (
+                <>
+                  <Loader2 size={17} className="animate-spin" />
+                  {busy}
+                </>
+              ) : (
+                <>
+                  {connect ? "Open dashboard" : "Continue to WhatsApp"}
+                  <ArrowRight size={17} />
+                </>
+              )}
             </button>
+            {connect ? (
+              <button
+                disabled={!!busy}
+                className="inline-flex items-center justify-center gap-2 py-3 text-slate-600"
+                onClick={() => {
+                  setConnect(false);
+                  setError("");
+                }}
+              >
+                <ArrowLeft size={16} />
+                Back
+              </button>
+            ) : (
+              <button
+                disabled={!!busy}
+                className="py-3 font-medium text-violet-700"
+                onClick={() => save(true)}
+              >
+                {file ? "Save and open dashboard" : "Skip to dashboard"}
+              </button>
+            )}
           </div>
-        </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
-
