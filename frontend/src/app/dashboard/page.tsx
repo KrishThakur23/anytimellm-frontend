@@ -353,6 +353,7 @@ export default function Dashboard() {
           return {
             ...c,
             is_ai_paused: true,
+            ai_pause_reason: "human_takeover",
             last_message_content: content,
             messages: exists ? c.messages : [...c.messages, newMsg]
           };
@@ -373,7 +374,8 @@ export default function Dashboard() {
         if (c.id === conversationId) {
           return {
             ...c,
-            is_ai_paused: updated.is_ai_paused
+            is_ai_paused: updated.is_ai_paused,
+            ai_pause_reason: updated.ai_pause_reason
           };
         }
         return c;

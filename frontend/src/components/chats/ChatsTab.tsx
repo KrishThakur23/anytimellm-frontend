@@ -23,7 +23,13 @@ function reviewNotice(chat: Conversation) {
     return "Reply unconfirmed. Check WhatsApp and any order or booking changes before responding.";
   }
   if (chat.ai_pause_reason === "reply_failed") {
-    return "No automatic reply was sent. Review the customer’s message and reply manually.";
+    return "No automatic reply was sent. Check recent orders and bookings, then reply manually.";
+  }
+  if (chat.ai_pause_reason === "possible_bot_loop") {
+    return "AI paused after repeated replies. Check for an automated conversation before resuming.";
+  }
+  if (chat.ai_pause_reason === "document_failed") {
+    return "File delivery failed. Check WhatsApp before sending the file manually.";
   }
   return null;
 }
@@ -499,6 +505,7 @@ export default function ChatsTab({
                   <span className="hidden xl:inline text-xs text-slate-600">{activeChat.is_ai_paused ? "AI paused" : "AI enabled"}</span>
                   {/* AI Agent Pause Toggle Button */}
                   <button
+                    disabled={sendingReply}
                     onClick={() => onTogglePause(activeChat.id, !activeChat.is_ai_paused)}
                     className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors ${
                       activeChat.is_ai_paused
@@ -516,6 +523,16 @@ export default function ChatsTab({
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   {reviewNotice(activeChat)}
                 </div>
+              )}
+
+              {activeChat.is_ai_paused && !reviewNotice(activeChat) && (
+                <p role="status" className="bg-white/90 px-4 py-2 text-xs text-slate-700">
+                  {activeChat.ai_pause_reason === "phone_reply"
+                    ? "You replied from your phone. AI resumes on the next customer message after an hour without a phone reply."
+                    : activeChat.ai_pause_reason === "human_sending"
+                      ? "AI paused for your reply. Check WhatsApp before retrying an interrupted send."
+                      : "You’re handling this chat. Resume AI when you’re ready for it to answer new messages."}
+                </p>
               )}
 
               {/* Chat messages feed */}
