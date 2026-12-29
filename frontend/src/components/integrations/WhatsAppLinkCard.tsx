@@ -40,6 +40,7 @@ export default function WhatsAppLinkCard({ onLinked }: WhatsAppLinkCardProps) {
   const [state, setState] = useState<{ link: WhatsAppLink | null; error: string | null }>({ link: null, error: null });
   const [busy, setBusy] = useState(false);
   const latestRequest = useRef(0);
+  const [signupError, setSignupError] = useState("");
 
   const update = useCallback(async (request: () => Promise<WhatsAppLink>) => {
     const id = ++latestRequest.current;
@@ -79,7 +80,7 @@ export default function WhatsAppLinkCard({ onLinked }: WhatsAppLinkCardProps) {
     }
   };
 
-  const notice = error ?? link?.diagnostic ?? (link?.reason ? REASONS[link.reason] : null);
+  const notice = error ?? (link?.status === "unlinked" && signupError ? signupError : null) ?? link?.diagnostic ?? (link?.reason ? REASONS[link.reason] : null);
 
   return (
     <div className="@container text-left text-slate-800" aria-live="polite">
@@ -100,7 +101,16 @@ export default function WhatsAppLinkCard({ onLinked }: WhatsAppLinkCardProps) {
         setup={link.status === "unlinked"} busy={busy}>
         {test => (
         <div className="space-y-5">
-          <MetaSignup test={test} busy={busy} press={press} />
+          <MetaSignup test={test} busy={busy} press={request => {
+            setSignupError("");
+            return press(async () => {
+              try { return await request(); }
+              catch (err) {
+                if (err instanceof Error) setSignupError(err.message);
+                throw err;
+              }
+            });
+          }} />
           <div>
             <h3 className="text-lg font-bold text-slate-900">Link by QR code</h3>
             <p className="text-sm text-slate-500 mt-1 leading-relaxed">

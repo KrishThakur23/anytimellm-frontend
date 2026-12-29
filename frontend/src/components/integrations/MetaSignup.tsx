@@ -14,8 +14,12 @@ type Config = Extract<MetaConfig, { enabled: true }>;
 function signup(sdk: SDK, config: Config, signal: AbortSignal, onSubmit: () => void) {
   return new Promise<WhatsAppLink>((resolve, reject) => {
     let code = "", account = "", phone = "";
+    let settled = false;
+    let missing: number | undefined;
     const timer = setTimeout(() => fail("Signup timed out. Start again with Meta."), 300000);
     function cleanup() {
+      settled = true;
+      window.clearTimeout(missing);
       clearTimeout(timer);
       window.removeEventListener("message", receive);
       signal.removeEventListener("abort", cancel);
@@ -26,13 +30,20 @@ function signup(sdk: SDK, config: Config, signal: AbortSignal, onSubmit: () => v
     }
     function cancel() { fail("Meta signup cancelled."); }
     function finish() {
-      if (!code || !account || !phone || signal.aborted) return;
+      if (settled || signal.aborted) return;
+      if (!code || !account || !phone) {
+        window.clearTimeout(missing);
+        missing = window.setTimeout(() => fail(code
+          ? "Meta returned login approval without the WhatsApp account and phone IDs. Retry Connect with Meta in this tab."
+          : "Meta shared the number but login approval did not reach this tab. Retry Connect with Meta."), 30000);
+        return;
+      }
       cleanup();
       onSubmit();
       resolve(api.finishMetaSignup(code, account, phone));
     }
     function receive(e: MessageEvent) {
-      if (!["https://www.facebook.com", "https://web.facebook.com"].includes(e.origin)) return;
+      if (!["https://www.facebook.com", "https://web.facebook.com", "https://m.facebook.com"].includes(e.origin)) return;
       let event;
       try { event = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch { return; }
       if (event?.type !== "WA_EMBEDDED_SIGNUP") return;
@@ -43,7 +54,8 @@ function signup(sdk: SDK, config: Config, signal: AbortSignal, onSubmit: () => v
       const ids = data?.messaging_account_ids;
       account = data?.waba_id || (ids?.length === 1 && ids[0]);
       phone = data?.phone_number_id;
-      if (!account || !phone || (event.event === "FINISH" && !data.is_on_biz_app))
+      // Some FINISH payloads omit this flag. The backend validates it directly with Graph.
+      if (!account || !phone || data.is_on_biz_app === false)
         return fail("Choose an existing WhatsApp Business app number and enable Coexistence.");
       finish();
     }
@@ -51,13 +63,14 @@ function signup(sdk: SDK, config: Config, signal: AbortSignal, onSubmit: () => v
     window.addEventListener("message", receive);
     try {
       sdk.login(response => {
+        if (settled) return;
         code = response?.authResponse?.code || "";
         if (!code) return cancel();
         finish();
       }, {
         config_id: config.configId, response_type: "code", override_default_response_type: true,
         extras: config.signupVersion === "v5" ? { version: "v5", setup: {} }
-          : { setup: {}, featureType: "whatsapp_business_app_onboarding" },
+          : { setup: {}, sessionInfoVersion: "3", featureType: "whatsapp_business_app_onboarding" },
       });
     } catch {
       fail("Allow pop-ups and try connecting again.");
