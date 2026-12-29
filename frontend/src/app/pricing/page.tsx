@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { Checkout, PaymentNotice } from "./Checkout";
+import { api, type PayUState } from "@/lib/api";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import CtaBanner from "@/components/layout/CtaBanner";
@@ -13,19 +14,34 @@ export default function PricingPage() {
   const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">("monthly");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
+  const [checkout, setCheckout] = useState<PayUState>({enabled: false});
+  const [paymentError, setPaymentError] = useState("");
   useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("payment") || undefined;
     const token = localStorage.getItem("anytimellm-token");
-    if (token) {
-      api.getMe()
-        .then(() => {
-          setIsLoggedIn(true);
-        })
-        .catch(() => {
-          setIsLoggedIn(false);
-        });
-    }
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = async () => {
+      if (!token) {
+        if (id) setPaymentError("Sign in to the paying workspace to check your payment.");
+        return;
+      }
+      try {
+        const data = await api.paymentState(id);
+        if (!active) return;
+        setIsLoggedIn(true);
+        setCheckout(data);
+        setPaymentError(id && !data.payment ? "Payment unavailable for this workspace." : "");
+        if (data.payment?.status === "pending") timer = setTimeout(refresh, 15000);
+      } catch {
+        if (active) setPaymentError("Couldn’t check payment status. Reload before trying to pay.");
+      }
+    };
+    const reload = (event: PageTransitionEvent) => { if (event.persisted) window.location.reload(); };
+    window.addEventListener("pageshow", reload);
+    void refresh();
+    return () => {active = false; clearTimeout(timer); window.removeEventListener("pageshow", reload);};
   }, []);
-
 
   const plans = [
     {
@@ -113,6 +129,9 @@ export default function PricingPage() {
         <p className="font-body text-base md:text-lg text-slate-500 italic max-w-xl mx-auto mb-10 leading-relaxed">
           Start a 7-day trial with an eligible verified WhatsApp number. No payment details required. Renew manually.
         </p>
+
+        {paymentError && <p role="alert" className="mb-5 text-sm text-amber-800">{paymentError}</p>}
+        <PaymentNotice state={checkout} />
 
         {/* Toggle Billing Period */}
         <div className="inline-flex items-center gap-2 bg-slate-100 border border-slate-200/60 p-1 rounded-full backdrop-blur-md">
@@ -217,6 +236,8 @@ export default function PricingPage() {
                     Create workspace
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
+                ) : checkout.enabled && checkout.can_checkout && !paymentError && !["review", "pending"].includes(checkout.payment?.status ?? "") ? (
+                  <Checkout plan={plan.name} monthlyPrice={plan.price} yearly={billingPeriod === "yearly"} state={checkout} />
                 ) : (
                   <Link
                     href="/dashboard"

@@ -248,7 +248,30 @@ async function requestWhatsAppLink(method: string, path = ""): Promise<WhatsAppL
   return res.json();
 }
 
+export type PayUState = {
+  can_checkout?: boolean;
+  enabled: boolean;
+  environment?: "live" | "test";
+  business_id?: string;
+  payment?: {
+    status: "paid" | "pending" | "failed" | "review" | "expired";
+    txnid: string;
+    plan: string;
+    months: number;
+    amount: number;
+  };
+};
+
 export const api = {
+  paymentState(txnid?: string) {
+    return request<PayUState>("GET", "/api/billing/payu" + (txnid ? "?txnid=" + encodeURIComponent(txnid) : ""));
+  },
+
+  beginPayment(payload: {business_id: string; plan_type: string; months: number; firstname: string; phone: string}) {
+    return request<{action: string; fields: Record<string, string>}>("POST", "/api/billing/payu/checkout", payload);
+  },
+
+
   // Authentication methods
   async loginWithGoogle(credential: string, businessName?: string): Promise<{ is_registered: boolean, access_token?: string, business_id?: string }> {
     const res = await fetch(`${BACKEND_URL}/api/auth/google`, {
