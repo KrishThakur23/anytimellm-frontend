@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import MetaSignup from "./MetaSignup";
 import Image from "next/image";
 import { AlertCircle, CheckCircle2, Loader2, QrCode } from "lucide-react";
 import { api } from "@/lib/api";
@@ -72,12 +73,12 @@ export default function WhatsAppLinkCard({ onLinked }: WhatsAppLinkCardProps) {
   };
   const start = () => press(api.startWhatsAppLink);
   const unlink = () => {
-    if (confirm("Unlink WhatsApp? Your AI assistant will stop answering messages to this number.")) {
+    if (confirm(link?.provider === "meta" ? "Disconnect this workspace and remove its saved Meta token? Your phone app stays registered. Manage Meta permissions separately." : "Unlink WhatsApp? Your AI assistant will stop answering messages to this number.")) {
       press(api.unlinkWhatsApp);
     }
   };
 
-  const notice = error ?? (link?.reason ? REASONS[link.reason] : null);
+  const notice = error ?? link?.diagnostic ?? (link?.reason ? REASONS[link.reason] : null);
 
   return (
     <div className="@container text-left text-slate-800" aria-live="polite">
@@ -96,10 +97,11 @@ export default function WhatsAppLinkCard({ onLinked }: WhatsAppLinkCardProps) {
 
       {link?.status === "unlinked" && (
         <div className="space-y-5">
+          <MetaSignup busy={busy} press={press} />
           <div>
-            <h3 className="text-lg font-bold text-slate-900">Link your WhatsApp</h3>
+            <h3 className="text-lg font-bold text-slate-900">Link by QR code</h3>
             <p className="text-sm text-slate-500 mt-1 leading-relaxed">
-              Scan a code with your phone, just like WhatsApp Web. Your AI assistant then answers the messages sent to
+              This unofficial connection works like WhatsApp Web. Your AI assistant then answers the messages sent to
               that number, and you can keep using WhatsApp on your phone.
             </p>
           </div>
@@ -177,7 +179,7 @@ export default function WhatsAppLinkCard({ onLinked }: WhatsAppLinkCardProps) {
                 {isLinked ? "WhatsApp is linked" : link.status === "reconnecting" ? "Reconnecting to WhatsApp" : "WhatsApp is paused"}
               </h3>
               <p className="text-sm text-slate-600 mt-0.5">
-                {[link.name, link.phone && `+${link.phone}`].filter(Boolean).join(", ")}
+                {[link.provider === "meta" && "Meta Cloud API", link.name, link.phone && `+${link.phone}`].filter(Boolean).join(", ")}
               </p>
               <p className="text-sm text-slate-500 mt-2 leading-relaxed">
                 {isLinked && "Your AI assistant answers new messages to this number. Follow along or step in from Live Chats."}
@@ -187,7 +189,7 @@ export default function WhatsAppLinkCard({ onLinked }: WhatsAppLinkCardProps) {
             </div>
           </div>
           <div className="flex gap-3 shrink-0">
-            {link.status === "stopped" && (
+            {link.status === "stopped" && link.provider !== "meta" && (
               <button type="button" onClick={start} disabled={busy} className={primaryButton}>
                 {busy && <Loader2 className="w-4 h-4 animate-spin" />}
                 Reconnect

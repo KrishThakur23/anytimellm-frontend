@@ -60,7 +60,13 @@ export interface Order {
   notification_error?: string | null; // set when a status change was saved but the customer couldn't be told
 }
 
+export type MetaConfig = { enabled: false } | {
+  enabled: true; appId: string; configId: string; version: string; signupVersion: "v4" | "v5";
+};
+
 export interface WhatsAppLink {
+  provider?: "meta";
+  diagnostic?: string | null;
   status: 'unlinked' | 'starting' | 'scan' | 'linking' | 'linked' | 'reconnecting' | 'stopped';
   reason: string | null;
   qr: string | null; // image data URL, only while status is 'scan'
@@ -547,6 +553,10 @@ export const api = {
     if (!res.ok) throw new Error("Failed to update business settings.");
     return res.json();
   },
+
+  getMetaConfig: () => request<MetaConfig>("GET", "/api/integrations/whatsapp/meta/config"),
+  finishMetaSignup: (code: string, waba_id: string, phone_number_id: string) =>
+    request<WhatsAppLink>("POST", "/api/integrations/whatsapp/meta", { code, waba_id, phone_number_id }),
 
   async getWhatsAppLink(): Promise<WhatsAppLink> {
     return requestWhatsAppLink("GET");

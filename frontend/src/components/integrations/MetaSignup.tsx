@@ -1,0 +1,99 @@
+"use client";
+
+import Script from "next/script";
+import { useEffect, useRef, useState } from "react";
+import { api, type MetaConfig, type WhatsAppLink } from "@/lib/api";
+
+type SDK = {
+  init(options: object): void;
+  login(callback: (r: { authResponse?: { code?: string } }) => void, options: object): void;
+};
+type Config = Extract<MetaConfig, { enabled: true }>;
+
+function signup(sdk: SDK, config: Config, signal: AbortSignal) {
+  return new Promise<WhatsAppLink>((resolve, reject) => {
+    let code = "", account = "", phone = "";
+    const timer = setTimeout(() => fail("Signup timed out. Start again with Meta."), 300000);
+    function cleanup() {
+      clearTimeout(timer);
+      window.removeEventListener("message", receive);
+      signal.removeEventListener("abort", cancel);
+    }
+    function fail(reason: string) {
+      cleanup();
+      reject(new Error(reason));
+    }
+    function cancel() { fail("Meta signup cancelled."); }
+    function finish() {
+      if (!code || !account || !phone || signal.aborted) return;
+      cleanup();
+      resolve(api.finishMetaSignup(code, account, phone));
+    }
+    function receive(e: MessageEvent) {
+      if (!["https://www.facebook.com", "https://web.facebook.com"].includes(e.origin)) return;
+      let event;
+      try { event = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch { return; }
+      if (event?.type !== "WA_EMBEDDED_SIGNUP") return;
+      if (event.event === "CANCEL") return cancel();
+      if (event.event === "ERROR") return fail("Meta could not complete signup. Check WhatsApp Manager.");
+      if (!["FINISH", "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING"].includes(event.event)) return;
+      const data = event.data;
+      const ids = data?.messaging_account_ids;
+      account = data?.waba_id || (ids?.length === 1 && ids[0]);
+      phone = data?.phone_number_id;
+      if (!account || !phone || (event.event === "FINISH" && !data.is_on_biz_app))
+        return fail("Choose an existing WhatsApp Business app number and enable Coexistence.");
+      finish();
+    }
+    signal.addEventListener("abort", cancel);
+    window.addEventListener("message", receive);
+    try {
+      sdk.login(response => {
+        code = response?.authResponse?.code || "";
+        if (!code) return cancel();
+        finish();
+      }, {
+        config_id: config.configId, response_type: "code", override_default_response_type: true,
+        extras: config.signupVersion === "v5" ? { version: "v5", setup: {} }
+          : { setup: {}, featureType: "whatsapp_business_app_onboarding" },
+      });
+    } catch {
+      fail("Allow pop-ups and try connecting again.");
+    }
+  });
+}
+
+export default function MetaSignup({ busy, press }: {
+  busy: boolean; press: (request: () => Promise<WhatsAppLink>) => Promise<void>;
+}) {
+  const [config, setConfig] = useState<MetaConfig>();
+  const [sdk, setSdk] = useState<SDK>();
+  const [failed, setFailed] = useState(false);
+  const attempt = useRef<AbortController | null>(null);
+  useEffect(() => {
+    api.getMetaConfig().then(setConfig).catch(() => setFailed(true));
+    return () => attempt.current?.abort();
+  }, []);
+  if (failed) return <p role="alert">Meta signup could not load. Check your browser settings and reload.</p>;
+  if (!config?.enabled) return null;
+  return (
+    <section className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 space-y-3">
+      <Script src="https://connect.facebook.net/en_US/sdk.js" onError={() => setFailed(true)} onReady={() => {
+        const fb = (window as Window & { FB?: SDK }).FB;
+        if (!fb) return setFailed(true);
+        fb.init({ appId: config.appId, version: config.version, xfbml: false, autoLogAppEvents: false });
+        setSdk(fb);
+      }} />
+      <h3 className="font-bold text-slate-900">Keep using WhatsApp Business on your phone</h3>
+      <p className="text-sm text-slate-700">Choose your business portfolio and existing app number in Meta. Confirm on your phone to let the assistant reply to new customer messages. Past chats stay on your phone.</p>
+      <button type="button" disabled={busy || !sdk}
+        className="rounded-lg px-4 py-3 bg-emerald-800 text-white font-medium disabled:opacity-60"
+        onClick={() => {
+          if (!sdk || attempt.current) return;
+          const controller = new AbortController();
+          attempt.current = controller;
+          void press(() => signup(sdk, config, controller.signal)).finally(() => { attempt.current = null; });
+        }}>{!sdk ? "Loading Meta…" : "Connect with Meta"}</button>
+    </section>
+  );
+}
