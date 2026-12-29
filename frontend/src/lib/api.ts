@@ -182,6 +182,7 @@ export interface Conversation {
   messages: Message[];
   has_older?: boolean;
   is_ai_paused: boolean;
+  ai_pause_reason?: string | null;
 }
 
 export interface PaginatedResponse<T> {

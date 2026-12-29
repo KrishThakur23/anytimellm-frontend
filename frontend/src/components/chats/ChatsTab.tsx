@@ -17,6 +17,17 @@ import { api } from "@/lib/api";
 import type { Conversation } from "@/lib/api";
 import { displayPhone } from "@/lib/contact";
 
+function reviewNotice(chat: Conversation) {
+  if (!chat.is_ai_paused) return null;
+  if (chat.ai_pause_reason === "reply_unconfirmed") {
+    return "Reply unconfirmed. Check WhatsApp and any order or booking changes before responding.";
+  }
+  if (chat.ai_pause_reason === "reply_failed") {
+    return "No automatic reply was sent. Review the customer’s message and reply manually.";
+  }
+  return null;
+}
+
 interface ChatsTabProps {
   businessId: string;
   chats: Conversation[];
@@ -425,6 +436,7 @@ export default function ChatsTab({
                         </div>
 
                         <p className="text-xs text-slate-500 truncate leading-snug">
+                          {reviewNotice(c) && <strong className="mr-1 text-amber-800">Needs review</strong>}
                           {c.last_message_content || "No messages sent yet"}
                         </p>
                       </div>
@@ -498,6 +510,13 @@ export default function ChatsTab({
                   </button>
                 </div>
               </div>
+
+              {reviewNotice(activeChat) && (
+                <div role="status" className="flex gap-2 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  {reviewNotice(activeChat)}
+                </div>
+              )}
 
               {/* Chat messages feed */}
               <div className="min-h-0 flex-1 overflow-y-auto px-[5%] py-5 space-y-2 custom-scrollbar" style={{backgroundImage:"radial-gradient(#dcd6cb 1px, transparent 1px)",backgroundSize:"18px 18px"}}>
