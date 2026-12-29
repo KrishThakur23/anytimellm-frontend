@@ -260,15 +260,27 @@ export default function Dashboard() {
     }
   };
 
+  useEffect(() => {
+    if (!activeBusiness || tab !== "overview") return;
+    let cancelled = false;
+    const refresh = () => {
+      api.getSubscription(activeBusiness.id).then(data => {
+        if (!cancelled) setSubscription(data);
+      }).catch(() => {});
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 60000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [activeBusiness, tab]);
+
   const fetchBusinessData = async () => {
     if (!activeBusiness) return;
     try {
-      const [docsData, catalogData, ordersData, chatsData, subData, statsData] = await Promise.all([
+      const [docsData, catalogData, ordersData, chatsData, statsData] = await Promise.all([
         api.getDocuments(activeBusiness.id, documentsPage, 10),
         api.getCatalog(activeBusiness.id, catalogPage, 10),
         api.getOrders(activeBusiness.id, ordersPage, 10),
         api.getChats(activeBusiness.id, chatsPage, 10),
-        api.getSubscription(activeBusiness.id).catch(() => null),
         api.getDashboardStats(activeBusiness.id).catch(() => null)
       ]);
       setDocuments(docsData.items);
@@ -287,7 +299,6 @@ export default function Dashboard() {
       setChatsPage(chatsData.page);
       setChatsTotal(chatsData.total);
       
-      setSubscription(subData);
       setStats(statsData);
     } catch (err: any) {
       console.error(err);

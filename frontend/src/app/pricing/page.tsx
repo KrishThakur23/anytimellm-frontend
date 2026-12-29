@@ -34,7 +34,7 @@ export default function PricingPage() {
       price: billingPeriod === "monthly" ? "999" : "799",
       features: [
         "1 business workspace",
-        "500 customer conversations/mo",
+        billingPeriod === "monthly" ? "500 customers per month" : "6,000 customers per year",
         "Basic catalog Q&A assistant",
         "Instant document & text ingestion",
         "Web chat widget integration",
@@ -49,7 +49,7 @@ export default function PricingPage() {
       desc: "For growing brands needing full automation, order collection, and catalog sync.",
       price: billingPeriod === "monthly" ? "2,999" : "2,399",
       features: [
-        "3,000 customer conversations/mo",
+        billingPeriod === "monthly" ? "3,000 customers per month" : "36,000 customers per year",
         "Full order placement & tracking",
         "Automatic catalog sync & updates",
         "Advanced analytics dashboard",
@@ -79,7 +79,7 @@ export default function PricingPage() {
   ];
 
   const featuresMatrix = [
-    { category: "Core Volume", starter: "500 / mo", growth: "3,000 / mo", agency: "Custom / Unlimited" },
+    { category: "Core Volume", starter: billingPeriod === "monthly" ? "500 / mo" : "6,000 / yr", growth: billingPeriod === "monthly" ? "3,000 / mo" : "36,000 / yr", agency: "Custom / Unlimited" },
     { category: "Workspaces", starter: "1 Workspace", growth: "1 Workspace", agency: "5 Workspaces" },
     { category: "Catalog Lookups", starter: "Basic", growth: "Advanced / Sync", agency: "Advanced / Sync" },
     { category: "Order Tracking", starter: "❌", growth: "✅ Included", agency: "✅ Included" },
@@ -111,7 +111,7 @@ export default function PricingPage() {
           Transparent, Business-First Pricing
         </h1>
         <p className="font-body text-base md:text-lg text-slate-500 italic max-w-xl mx-auto mb-10 leading-relaxed">
-          Scale your WhatsApp customer service automation without any hidden setup fees.
+          Start a 7-day trial with an eligible verified WhatsApp number. No payment details required. Renew manually.
         </p>
 
         {/* Toggle Billing Period */}

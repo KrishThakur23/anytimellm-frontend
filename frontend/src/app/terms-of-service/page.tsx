@@ -48,7 +48,7 @@ export default function TermsOfServicePage() {
             <RefreshCw className="w-5 h-5 text-violet-600 mb-4" />
             <h3 className="text-sm tracking-tight text-slate-900 font-bold mb-2">Subscription & Renewal</h3>
             <p className="text-[13px] text-slate-500 font-medium leading-relaxed">
-              Billing cycles occur monthly or yearly. Active accounts auto-renew unless cancelled at least 24 hours prior.
+              Billing cycles occur monthly or yearly. Renew manually at the end of each term. A failed payment allows 24 hours of continued AI access.
             </p>
           </div>
           <div className="p-6 border border-slate-200/60 bg-white/50 backdrop-blur-xl hover:bg-white hover:shadow-md hover:border-violet-200 transition-all duration-300 rounded-3xl">
@@ -112,7 +112,7 @@ export default function TermsOfServicePage() {
               5. Support & Refund Policy
             </h2>
             <p className="text-slate-600 font-medium">
-              Starter and Growth tiers receive email support. Agency tier includes dedicated uptime managers. Because we offer a 14-day free trial on all plans, all sales are final upon billing cycle renewal, and we do not issue partial refunds for mid-month cancellations.
+              Starter and Growth tiers receive email support. Agency tier includes dedicated uptime managers. Eligible customers receive one 7-day trial per verified WhatsApp number without providing payment details. Plans renew manually. All sales are final upon billing cycle renewal, and we do not issue partial refunds for mid-month cancellations.
             </p>
           </div>
 

@@ -45,7 +45,10 @@ export default function WhatsAppLinkCard() {
   return <div className="space-y-4 text-left text-slate-800" aria-live="polite">
     {(error || link?.diagnostic) && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{error || link?.diagnostic}</p>}
     {!link ? <button type="button" onClick={refresh}>Check WhatsApp connection</button>
-      : link.status === "unlinked" ? <MetaSignup busy={busy} press={press} />
+      : link.status === "unlinked" ? <>
+          <p className="text-sm text-slate-600">For eligible workspaces, connecting starts a 7-day trial. One trial per verified number. No payment details required.</p>
+          <MetaSignup busy={busy} press={press} />
+        </>
       : <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 font-semibold">

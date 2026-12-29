@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import SubscriptionNotice, { type Subscription } from "./SubscriptionNotice";
 import { motion } from "framer-motion";
 import type { Business, CatalogItem, DocumentInfo, Order } from "@/lib/api";
 import { 
@@ -23,7 +24,7 @@ interface OverviewTabProps {
   copyToClipboard: (text: string) => void;
   onTabChange?: (tab: "overview" | "ingest" | "catalog" | "playground" | "integrations" | "orders" | "chats") => void;
   onUpdateBusiness?: (updatedBiz: Business) => void;
-  subscription?: any;
+  subscription?: Subscription | null;
   stats?: {
     unread_conversations: number;
     pending_orders: number;
@@ -63,25 +64,7 @@ export default function OverviewTab({
         </div>
       </div>
 
-      {/* Payment Recovery Banner */}
-      {subscription && (subscription.status === "past_due" || subscription.status === "pending_payment") && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div>
-            <h3 className="text-red-800 font-bold flex items-center gap-2">
-              <AlertCircle className="w-5 h-5" />
-              Payment Action Required
-            </h3>
-            <p className="text-red-700 text-sm mt-1">
-              Your latest payment has failed or is pending. Please update your payment method to avoid service interruption.
-            </p>
-          </div>
-          <div className="flex gap-2 shrink-0">
-            <button className="px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-lg shadow-sm hover:bg-red-700 transition-colors">
-              Retry Payment
-            </button>
-          </div>
-        </div>
-      )}
+      {subscription && <SubscriptionNotice plan={subscription} connect={() => onTabChange?.("integrations")} />}
 
       {/* 1. What needs attention? (Highest Priority) */}
       <section>
