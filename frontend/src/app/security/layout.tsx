@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Security",
-  description: "Review account access, AI processing and WhatsApp linked devices.",
+  description: "Review account access, AI processing and WhatsApp Business permissions.",
 };
 
 export default function SecurityLayout({

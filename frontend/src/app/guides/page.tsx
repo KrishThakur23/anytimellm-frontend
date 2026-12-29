@@ -10,7 +10,7 @@ const MOCK_GUIDES = [
     title: "Linking Your WhatsApp Number",
     category: "Integration",
     time: "10 min read",
-    excerpt: "Scan the QR code, send a test message, and learn how to take over a chat from your phone.",
+    excerpt: "Connect through Meta, send a test message, and learn how to take over a chat from your phone.",
     icon: PlayCircle,
   },
   {

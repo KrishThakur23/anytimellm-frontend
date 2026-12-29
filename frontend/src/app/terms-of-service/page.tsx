@@ -86,12 +86,12 @@ export default function TermsOfServicePage() {
               3. WhatsApp Linking & Third-Party Terms
             </h2>
             <p className="text-slate-600 font-medium">
-              To connect your AI assistant live, you link your own WhatsApp number through WhatsApp&apos;s Linked devices feature. AnytimeLLM is not affiliated with or endorsed by WhatsApp. You agree to:
+              Connect an authorized WhatsApp Business number through Meta’s Cloud API. AnytimeLLM is independent of Meta.
             </p>
             <ul className="list-disc pl-6 space-y-2 text-slate-500 marker:text-violet-400">
               <li>Only link a WhatsApp number that you are authorized to use.</li>
               <li>Avoid utilizing the AI chatbot to distribute unsolicited spam messages or sell prohibited items.</li>
-              <li>Acknowledge that this is not WhatsApp&apos;s official business API, that WhatsApp does not approve automated use of Linked devices, and that WhatsApp may restrict or ban a linked number at any time. AnytimeLLM holds zero liability for such restrictions or bans.</li>
+              <li>Follow Meta’s WhatsApp Business Messaging Policy. Meta may restrict accounts that violate its rules.</li>
             </ul>
           </div>
 

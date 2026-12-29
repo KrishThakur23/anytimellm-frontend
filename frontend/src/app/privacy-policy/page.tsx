@@ -73,7 +73,7 @@ export default function PrivacyPolicyPage() {
             <ul className="list-disc pl-6 space-y-2 text-slate-500 marker:text-violet-400">
               <li><strong className="text-slate-800 font-bold">Account Credentials:</strong> Admin email, business metadata, and hash passwords collected at registration.</li>
               <li><strong className="text-slate-800 font-bold">Catalog Content:</strong> Documents, PDF catalogs, URLs, and pricing grids uploaded to train your agent.</li>
-              <li><strong className="text-slate-800 font-bold">WhatsApp Link:</strong> The login WhatsApp issues when you scan the QR code, plus the linked number and its profile name. It lets us read and send messages as that number until you unlink.</li>
+              <li><strong className="text-slate-800 font-bold">WhatsApp connection</strong> — We store your Meta business and phone identifiers, display name, phone number and encrypted access token.</li>
               <li><strong className="text-slate-800 font-bold">Customer Conversations:</strong> Text bubbles, timestamp sequences, and order records processed by the RAG reasoning loop.</li>
             </ul>
           </div>
@@ -114,7 +114,7 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul className="list-disc pl-6 space-y-2 text-slate-500 marker:text-violet-400">
               <li>You can delete uploaded documents or catalogs at any point from the admin console.</li>
-              <li>You can unlink WhatsApp at any time, from Settings or from Linked devices on your phone. Either way, we delete the saved login.</li>
+              <li>Disconnecting in Settings deletes the stored token. You can also review or revoke permissions in Meta Business Settings.</li>
               <li>You can request complete workspace termination, which wipes all user accounts, databases, and indexes.</li>
               <li>To initiate a request, please reach out to our privacy officer at <strong className="text-slate-800">privacy@anytimellm.com</strong>.</li>
             </ul>

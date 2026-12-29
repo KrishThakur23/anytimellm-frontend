@@ -60,8 +60,6 @@ export interface Order {
   notification_error?: string | null; // set when a status change was saved but the customer couldn't be told
 }
 
-export type WhatsAppAudience = { mode: "live" | "test"; tester: string | null; canEdit: boolean };
-
 export type MetaConfig = { enabled: false } | {
   enabled: true; appId: string; configId: string; version: string; signupVersion: "v4" | "v5";
 };
@@ -69,9 +67,7 @@ export type MetaConfig = { enabled: false } | {
 export interface WhatsAppLink {
   provider?: "meta";
   diagnostic?: string | null;
-  status: 'unlinked' | 'starting' | 'scan' | 'linking' | 'linked' | 'reconnecting' | 'stopped';
-  reason: string | null;
-  qr: string | null; // image data URL, only while status is 'scan'
+  status: "unlinked" | "linked" | "stopped";
   phone: string | null;
   name: string | null;
 }
@@ -556,22 +552,12 @@ export const api = {
     return res.json();
   },
 
-  getWhatsAppAudience: () => request<WhatsAppAudience>("GET", "/api/integrations/whatsapp/audience"),
-  setWhatsAppAudience: (tester: string | null) => request<WhatsAppAudience>(
-    "PUT", "/api/integrations/whatsapp/audience",
-    tester === null ? { mode: "live", confirm_live: true } : { mode: "test", tester }
-  ),
-
   getMetaConfig: () => request<MetaConfig>("GET", "/api/integrations/whatsapp/meta/config"),
   finishMetaSignup: (code: string, waba_id: string, phone_number_id: string) =>
     request<WhatsAppLink>("POST", "/api/integrations/whatsapp/meta", { code, waba_id, phone_number_id }),
 
   async getWhatsAppLink(): Promise<WhatsAppLink> {
     return requestWhatsAppLink("GET");
-  },
-
-  async startWhatsAppLink(): Promise<WhatsAppLink> {
-    return requestWhatsAppLink("POST", "/connect");
   },
 
   async unlinkWhatsApp(): Promise<WhatsAppLink> {

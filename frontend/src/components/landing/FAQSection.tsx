@@ -28,7 +28,7 @@ export default function FAQSection() {
             {
               id: "wa-api",
               q: "How does the WhatsApp integration work?",
-              a: "You link WhatsApp by scanning a QR code, as you would with WhatsApp Web. From then on, AnytimeLLM checks each new message against your catalog and knowledge base and replies automatically."
+              a: "Connect your WhatsApp Business app through Meta in Settings. From then on, AnytimeLLM checks each new message against your catalog and knowledge base and replies automatically."
             },
             {
               id: "unknown",

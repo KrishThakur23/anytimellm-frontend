@@ -54,7 +54,7 @@ export default function PricingPage() {
         "Automatic catalog sync & updates",
         "Advanced analytics dashboard",
         "Hinglish / Multilingual AI agent",
-        "Live WhatsApp connection by QR code"
+        "WhatsApp Business via Meta Cloud API"
       ],
       cta: "Get Started",
       href: "/register",

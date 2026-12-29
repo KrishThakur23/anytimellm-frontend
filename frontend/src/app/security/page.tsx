@@ -29,7 +29,7 @@ export default function SecurityPage() {
           How to protect your workspace.
         </h1>
         <p className="text-base md:text-xl text-slate-500 max-w-2xl mx-auto mb-12 leading-relaxed font-medium">
-          Manage who can access your account, review documents before sharing, and check your linked devices regularly.
+          Manage who can access your account, review documents before sharing, and review your Meta permissions regularly.
         </p>
       </section>
 
@@ -70,9 +70,9 @@ export default function SecurityPage() {
           <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center mb-6">
             <Shield className="w-6 h-6 text-emerald-600" />
           </div>
-          <h3 className="font-display text-xl font-bold text-slate-900 mb-3">Your WhatsApp Login</h3>
+          <h3 className="font-display text-xl font-bold text-slate-900 mb-3">WhatsApp Business access</h3>
           <p className="text-slate-600 leading-relaxed text-sm">
-            Scan the QR code only in your own workspace. Review Linked Devices on your phone and remove sessions you do not recognize.
+            Review access in Meta Business Settings and disconnect WhatsApp in AnytimeLLM when you no longer need it.
           </p>
         </div>
 

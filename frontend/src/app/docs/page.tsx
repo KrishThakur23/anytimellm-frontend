@@ -41,31 +41,31 @@ export default function DocsPage() {
         <div className="space-y-6">
           <h2 className="font-display text-3xl font-bold text-slate-900 tracking-tight">Connecting WhatsApp</h2>
           <p className="font-body text-base text-slate-600 leading-relaxed font-medium">
-            You link WhatsApp by scanning a QR code, the same way you open WhatsApp Web. There is no developer account to create, and you can keep using WhatsApp on your phone.
+            Use Meta’s official Cloud API and keep your existing WhatsApp Business app on an eligible number.
           </p>
           
-          <h3 className="font-display text-xl font-bold text-slate-800 mt-6 tracking-tight">Step-by-step setup:</h3>
+          <h3 className="font-display text-xl font-bold text-slate-800 mt-6 tracking-tight">Connect your number</h3>
           <ol className="list-decimal pl-5 space-y-4 text-sm text-slate-600 font-medium leading-relaxed">
             <li>
-              <strong>Get a QR code:</strong> Open Settings in your AnytimeLLM dashboard and choose Show QR code.
+              Open Settings in AnytimeLLM and select <strong>Connect with Meta</strong>.
             </li>
             <li>
-              <strong>Open Linked devices on your phone:</strong> In WhatsApp, tap the three dots on Android or go to Settings on iPhone, then choose Linked devices and Link a device.
+              Select the business portfolio and WhatsApp Business number you manage.
             </li>
             <li>
-              <strong>Scan the code:</strong> Within a few seconds your assistant starts answering new messages. Group chats are ignored, and past chats are not imported.
+              Confirm on your phone and wait for WhatsApp connected. Send a message from another number to check delivery.
             </li>
           </ol>
 
           <div className="bg-amber-50 border border-amber-200 p-6 rounded-2xl text-amber-900 text-sm font-medium leading-relaxed">
-            <strong>Before you link:</strong> Use a business number, because everyone who messages it can get an AI reply. Linked devices is not WhatsApp&apos;s official business API. WhatsApp does not approve automated use of it and can restrict or ban a number, so don&apos;t link one you can&apos;t afford to lose.
+            Use a business number. New direct messages can be stored and answered automatically, including personal messages.
           </div>
 
-          <h3 className="font-display text-xl font-bold text-slate-800 mt-6 tracking-tight">Good to know:</h3>
+          <h3 className="font-display text-xl font-bold text-slate-800 mt-6 tracking-tight">Managing conversations</h3>
           <ul className="list-disc pl-5 space-y-2 text-sm text-slate-600 font-medium leading-relaxed">
             <li>Reply from your phone and the AI stays out of that chat for an hour. Reply from Live Chats and it stays out until you resume it.</li>
             <li>The AI can&apos;t read voice messages or photos without a caption. They appear in Live Chats for you to answer.</li>
-            <li>Open WhatsApp on that phone at least once every 14 days, or WhatsApp unlinks its devices.</li>
+            <li>To stop new replies, disconnect WhatsApp from Settings.</li>
           </ul>
         </div>
       ),

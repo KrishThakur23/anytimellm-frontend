@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, QrCode, UploadCloud, Rocket, ChevronDown } from "lucide-react";
+import { ArrowRight, MessageCircle, UploadCloud, Rocket, ChevronDown } from "lucide-react";
 import BusinessBrainMotif from "@/components/ui/BusinessBrainMotif";
 
 export default function CtaBannerV2() {
@@ -16,7 +16,7 @@ export default function CtaBannerV2() {
     {
       id: "wa-api",
       q: "How does the WhatsApp integration work?",
-      a: "AnytimeLLM connects directly to your WhatsApp Business number. Once configured, all incoming messages trigger our secure gateway, which processes queries, scans your catalog, and replies instantly."
+      a: "AnytimeLLM connects directly to your WhatsApp Business number. Once configured, the assistant can answer new messages through Meta’s Cloud API using your catalog."
     },
     {
       id: "unknown",
@@ -51,9 +51,9 @@ export default function CtaBannerV2() {
         <div className="flex flex-col md:flex-row gap-8 w-full max-w-4xl mb-12">
           <div className="flex-1 flex flex-col items-center text-center p-8 bg-white rounded-[2rem] border border-slate-200 shadow-sm relative">
             <div className="w-16 h-16 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-center mb-6">
-              <QrCode className="w-8 h-8 text-slate-400" />
+              <MessageCircle className="w-8 h-8 text-slate-400" />
             </div>
-            <h3 className="font-bold text-lg text-slate-900 mb-2">1. Scan QR</h3>
+            <h3 className="font-bold text-lg text-slate-900 mb-2">1. Connect with Meta</h3>
             <p className="text-[15px] font-medium text-slate-500">Connect your WhatsApp Business number securely.</p>
             {/* Arrow connecting to next step */}
             <div className="hidden md:block absolute top-1/2 -right-6 text-slate-300">
