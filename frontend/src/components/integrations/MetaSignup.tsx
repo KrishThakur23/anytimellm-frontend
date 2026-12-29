@@ -8,9 +8,10 @@ type SDK = {
   init(options: object): void;
   login(callback: (r: { authResponse?: { code?: string } }) => void, options: object): void;
 };
+type FacebookWindow = Window & { FB?: SDK & { __buffer?: unknown }; fbAsyncInit?: () => void };
 type Config = Extract<MetaConfig, { enabled: true }>;
 
-function signup(sdk: SDK, config: Config, signal: AbortSignal) {
+function signup(sdk: SDK, config: Config, signal: AbortSignal, onSubmit: () => void) {
   return new Promise<WhatsAppLink>((resolve, reject) => {
     let code = "", account = "", phone = "";
     const timer = setTimeout(() => fail("Signup timed out. Start again with Meta."), 300000);
@@ -27,6 +28,7 @@ function signup(sdk: SDK, config: Config, signal: AbortSignal) {
     function finish() {
       if (!code || !account || !phone || signal.aborted) return;
       cleanup();
+      onSubmit();
       resolve(api.finishMetaSignup(code, account, phone));
     }
     function receive(e: MessageEvent) {
@@ -67,33 +69,68 @@ export default function MetaSignup({ busy, press }: {
   busy: boolean; press: (request: () => Promise<WhatsAppLink>) => Promise<void>;
 }) {
   const [config, setConfig] = useState<MetaConfig>();
-  const [sdk, setSdk] = useState<SDK>();
+  const [waiting, setWaiting] = useState(false);
+  const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const attempt = useRef<AbortController | null>(null);
   useEffect(() => {
-    api.getMetaConfig().then(setConfig).catch(() => setFailed(true));
-    return () => attempt.current?.abort();
+    const host = window as FacebookWindow;
+    let disposed = false;
+    let initialized = false;
+    const previous = host.fbAsyncInit;
+    const timeout = window.setTimeout(() => setFailed(true), 20000);
+    api.getMetaConfig().then(options => {
+      if (disposed) return;
+      if (!options.enabled) {
+        clearTimeout(timeout);
+        return;
+      }
+      // sdk.js installs a temporary queue. Its bundle replaces window.FB before fbAsyncInit.
+      function initialize() {
+        const fb = host.FB;
+        if (disposed || initialized || !fb || fb.__buffer || !options.enabled) return;
+        clearTimeout(timeout);
+        try {
+          fb.init({ appId: options.appId, version: options.version, xfbml: false, autoLogAppEvents: false });
+          initialized = true;
+          setReady(true);
+        } catch {
+          setFailed(true);
+        }
+      }
+      host.fbAsyncInit = initialize;
+      initialize();
+      setConfig(options);
+    }).catch(() => { if (!disposed) setFailed(true); });
+    return () => {
+      disposed = true;
+      clearTimeout(timeout);
+      host.fbAsyncInit = previous;
+      attempt.current?.abort();
+    };
   }, []);
   if (failed) return <p role="alert">Meta signup could not load. Check your browser settings and reload.</p>;
   if (!config?.enabled) return null;
   return (
     <section className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 space-y-3">
-      <Script src="https://connect.facebook.net/en_US/sdk.js" onError={() => setFailed(true)} onReady={() => {
-        const fb = (window as Window & { FB?: SDK }).FB;
-        if (!fb) return setFailed(true);
-        fb.init({ appId: config.appId, version: config.version, xfbml: false, autoLogAppEvents: false });
-        setSdk(fb);
-      }} />
+      <Script src="https://connect.facebook.net/en_US/sdk.js" onError={() => setFailed(true)} onReady={() => (window as FacebookWindow).fbAsyncInit?.()} />
       <h3 className="font-bold text-slate-900">Keep using WhatsApp Business on your phone</h3>
       <p className="text-sm text-slate-700">Choose your business portfolio and existing app number in Meta. Confirm on your phone to let the assistant reply to new customer messages. Past chats stay on your phone.</p>
-      <button type="button" disabled={busy || !sdk}
+      <button type="button" disabled={busy || !ready}
         className="rounded-lg px-4 py-3 bg-emerald-800 text-white font-medium disabled:opacity-60"
         onClick={() => {
-          if (!sdk || attempt.current) return;
+          const sdk = (window as FacebookWindow).FB;
+          if (!sdk || sdk.__buffer) return setFailed(true);
+          if (attempt.current) return;
           const controller = new AbortController();
           attempt.current = controller;
-          void press(() => signup(sdk, config, controller.signal)).finally(() => { attempt.current = null; });
-        }}>{!sdk ? "Loading Meta…" : "Connect with Meta"}</button>
+          setWaiting(true);
+          void press(() => signup(sdk, config, controller.signal, () => setWaiting(false))).finally(() => {
+            attempt.current = null;
+            setWaiting(false);
+          });
+        }}>{!ready ? "Loading Meta…" : waiting ? "Waiting for Meta…" : "Connect with Meta"}</button>
+      {waiting && <button type="button" className="ml-3 underline" onClick={() => attempt.current?.abort()}>Cancel signup</button>}
     </section>
   );
 }
