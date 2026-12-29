@@ -192,11 +192,22 @@ export interface PaginatedResponse<T> {
   limit: number;
 }
 
-// Utility function to inject JWT Authorization header
+// A dashboard rendered for one login must never submit edits under another.
+let dashboardToken: string | undefined;
+
+export function bindDashboardSession(token: string) {
+  dashboardToken = token;
+  return () => {
+    if (dashboardToken === token) dashboardToken = undefined;
+  };
+}
 function getHeaders(extraHeaders: Record<string, string> = {}): Record<string, string> {
   const headers: Record<string, string> = { ...extraHeaders };
   if (typeof window !== "undefined") {
     const token = localStorage.getItem("anytimellm-token");
+    if (dashboardToken && dashboardToken !== token) {
+      throw new Error("Your login changed. Reload the dashboard.");
+    }
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
     }
@@ -311,17 +322,6 @@ export const api = {
       headers: getHeaders(),
     });
     if (!res.ok) throw new Error("Failed to fetch business details.");
-    return res.json();
-  },
-
-  // Legacy fallback method for initialization without token (registers empty business)
-  async registerBusiness(name: string): Promise<Business> {
-    const res = await fetch(`${BACKEND_URL}/api/businesses`, {
-      method: "POST",
-      headers: getHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ name }),
-    });
-    if (!res.ok) throw new Error("Failed to register business tenant.");
     return res.json();
   },
 

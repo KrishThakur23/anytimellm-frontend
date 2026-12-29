@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { watchChats } from "@/lib/chatStream";
-import { api, BACKEND_URL } from "@/lib/api";
+import { bindDashboardSession, api, BACKEND_URL } from "@/lib/api";
 import type { Business, CatalogItem, DocumentInfo, ChatMessage, Order, Conversation, Message } from "@/lib/api";
 import { Loader2 } from "lucide-react";
 
@@ -87,14 +87,22 @@ export default function Dashboard() {
 
     const savedToken = localStorage.getItem("anytimellm-token");
     if (savedToken) {
+      const unbind = bindDashboardSession(savedToken);
+      const changed = () => localStorage.getItem("anytimellm-token") !== savedToken;
+      const checkSession = () => {
+        if (changed()) window.location.replace("/login");
+      };
+      window.addEventListener("storage", checkSession);
+      window.addEventListener("pageshow", checkSession);
       api.getMe()
         .then(() => api.getMyBusiness())
         .then(biz => {
-          if (biz) {
+          if (biz && !changed()) {
             setActiveBusiness(biz);
           }
         })
         .catch(err => {
+          if (changed()) return;
           console.error("Failed to load saved session:", err);
           localStorage.removeItem("anytimellm-active-business-id");
           localStorage.removeItem("anytimellm-token");
@@ -103,6 +111,11 @@ export default function Dashboard() {
         .finally(() => {
           setLoadingBusiness(false);
         });
+      return () => {
+        unbind();
+        window.removeEventListener("storage", checkSession);
+        window.removeEventListener("pageshow", checkSession);
+      };
     } else {
       window.location.href = "/login";
     }
