@@ -65,7 +65,8 @@ function signup(sdk: SDK, config: Config, signal: AbortSignal, onSubmit: () => v
   });
 }
 
-export default function MetaSignup({ busy, press }: {
+export default function MetaSignup({ busy, press, test }: {
+  test: boolean;
   busy: boolean; press: (request: () => Promise<WhatsAppLink>) => Promise<void>;
 }) {
   const [config, setConfig] = useState<MetaConfig>();
@@ -115,7 +116,7 @@ export default function MetaSignup({ busy, press }: {
     <section className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 space-y-3">
       <Script src="https://connect.facebook.net/en_US/sdk.js" onError={() => setFailed(true)} onReady={() => (window as FacebookWindow).fbAsyncInit?.()} />
       <h3 className="font-bold text-slate-900">Keep using WhatsApp Business on your phone</h3>
-      <p className="text-sm text-slate-700">Choose your business portfolio and existing app number in Meta. Confirm on your phone to let the assistant reply to new customer messages. Past chats stay on your phone.</p>
+      <p className="text-sm text-slate-700">Choose your business portfolio and existing app number in Meta. Confirm on your phone. {test ? "Only your tester can receive replies." : "The assistant can reply to new customer messages."} Past chats stay on your phone.</p>
       <button type="button" disabled={busy || !ready}
         className="rounded-lg px-4 py-3 bg-emerald-800 text-white font-medium disabled:opacity-60"
         onClick={() => {

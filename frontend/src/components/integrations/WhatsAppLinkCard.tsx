@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import AudiencePicker from "./AudiencePicker";
 import MetaSignup from "./MetaSignup";
 import Image from "next/image";
 import { AlertCircle, CheckCircle2, Loader2, QrCode } from "lucide-react";
@@ -95,21 +96,22 @@ export default function WhatsAppLinkCard({ onLinked }: WhatsAppLinkCardProps) {
         </div>
       )}
 
-      {link?.status === "unlinked" && (
+      {link && <AudiencePicker key={link.status === "unlinked" ? "setup" : "connected"}
+        setup={link.status === "unlinked"} busy={busy}>
+        {test => (
         <div className="space-y-5">
-          <MetaSignup busy={busy} press={press} />
+          <MetaSignup test={test} busy={busy} press={press} />
           <div>
             <h3 className="text-lg font-bold text-slate-900">Link by QR code</h3>
             <p className="text-sm text-slate-500 mt-1 leading-relaxed">
-              This unofficial connection works like WhatsApp Web. Your AI assistant then answers the messages sent to
-              that number, and you can keep using WhatsApp on your phone.
+              This unofficial connection works like WhatsApp Web. You can keep using WhatsApp on your phone.
             </p>
           </div>
           <ul className="text-sm text-slate-600 space-y-2 list-disc pl-5 leading-relaxed">
-            <li>
+            {!test && <li>
               <strong className="text-slate-800">Use your business number.</strong> Everyone who messages it can get an
               AI reply, including friends and family.
-            </li>
+            </li>}
             <li>Group chats are ignored, and your past chats aren&apos;t imported.</li>
             <li>If you reply from your phone, the AI stays out of that chat for an hour.</li>
             <li>
@@ -123,7 +125,8 @@ export default function WhatsAppLinkCard({ onLinked }: WhatsAppLinkCardProps) {
             Show QR code
           </button>
         </div>
-      )}
+        )}
+      </AudiencePicker>}
 
       {(link?.status === "starting" || link?.status === "scan") && (
         <div className="flex flex-col @md:flex-row gap-6 items-center @md:items-start">
@@ -182,7 +185,7 @@ export default function WhatsAppLinkCard({ onLinked }: WhatsAppLinkCardProps) {
                 {[link.provider === "meta" && "Meta Cloud API", link.name, link.phone && `+${link.phone}`].filter(Boolean).join(", ")}
               </p>
               <p className="text-sm text-slate-500 mt-2 leading-relaxed">
-                {isLinked && "Your AI assistant answers new messages to this number. Follow along or step in from Live Chats."}
+                {isLinked && "Follow along or step in from Live Chats."}
                 {link.status === "reconnecting" && "The connection dropped. Messages sent in the meantime will come through once it's back."}
                 {link.status === "stopped" && "Your AI assistant isn't receiving messages right now."}
               </p>

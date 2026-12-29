@@ -60,6 +60,8 @@ export interface Order {
   notification_error?: string | null; // set when a status change was saved but the customer couldn't be told
 }
 
+export type WhatsAppAudience = { mode: "live" | "test"; tester: string | null; canEdit: boolean };
+
 export type MetaConfig = { enabled: false } | {
   enabled: true; appId: string; configId: string; version: string; signupVersion: "v4" | "v5";
 };
@@ -553,6 +555,12 @@ export const api = {
     if (!res.ok) throw new Error("Failed to update business settings.");
     return res.json();
   },
+
+  getWhatsAppAudience: () => request<WhatsAppAudience>("GET", "/api/integrations/whatsapp/audience"),
+  setWhatsAppAudience: (tester: string | null) => request<WhatsAppAudience>(
+    "PUT", "/api/integrations/whatsapp/audience",
+    tester === null ? { mode: "live", confirm_live: true } : { mode: "test", tester }
+  ),
 
   getMetaConfig: () => request<MetaConfig>("GET", "/api/integrations/whatsapp/meta/config"),
   finishMetaSignup: (code: string, waba_id: string, phone_number_id: string) =>
