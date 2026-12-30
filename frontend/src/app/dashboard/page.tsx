@@ -601,6 +601,7 @@ export default function Dashboard() {
   // Once tenant is active, render modular shell & feature tabs
   return (
     <DashboardShell
+      trialEnd={subscription?.status === "trialing" ? subscription.subscription_end_date : undefined}
       activeBusiness={activeBusiness}
       tab={tab}
       onTabChange={setTab}

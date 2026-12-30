@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Sidebar from "./Sidebar";
+import TrialCountdown from "./TrialCountdown";
 import ErrorBanner from "../ui/ErrorBanner";
 import UniversalSearch from "./UniversalSearch";
 import { Bell, UserCircle2, ChevronDown } from "lucide-react";
@@ -11,6 +12,7 @@ type Tab = "overview" | "ingest" | "catalog" | "playground" | "integrations" | "
 
 interface DashboardShellProps {
   activeBusiness: Business;
+  trialEnd?: string;
   tab: Tab;
   onTabChange: (tab: Tab) => void;
   onLogout: () => void;
@@ -23,6 +25,7 @@ interface DashboardShellProps {
 
 export default function DashboardShell({
   activeBusiness,
+  trialEnd,
   tab,
   onTabChange,
   onLogout,
@@ -75,6 +78,7 @@ export default function DashboardShell({
             </button>
           </div>
         </header>
+        {trialEnd && <TrialCountdown key={activeBusiness.id + trialEnd} workspace={activeBusiness.id} end={trialEnd} />}
 
         {/* Scrollable Center Content */}
         <div className={workspace ? "min-h-0 flex flex-1 flex-col" : "min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 sm:p-8 relative custom-scrollbar"} data-lenis-prevent>
