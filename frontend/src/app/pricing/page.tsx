@@ -132,6 +132,12 @@ export default function PricingPage() {
 
         {paymentError && <p role="alert" className="mb-5 text-sm text-amber-800">{paymentError}</p>}
         <PaymentNotice state={checkout} />
+        {checkout.enabled && checkout.check_only && checkout.can_checkout && !paymentError &&
+          !["review", "pending"].includes(checkout.payment?.status ?? "") && (
+            <div className="mx-auto mb-6 max-w-sm">
+              <Checkout plan="CHECK" monthlyPrice="1" yearly={false} state={checkout} />
+            </div>
+          )}
 
         {/* Toggle Billing Period */}
         <div className="inline-flex items-center gap-2 bg-slate-100 border border-slate-200/60 p-1 rounded-full backdrop-blur-md">
@@ -236,7 +242,7 @@ export default function PricingPage() {
                     Create workspace
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
-                ) : checkout.enabled && checkout.can_checkout && !paymentError && !["review", "pending"].includes(checkout.payment?.status ?? "") ? (
+                ) : checkout.enabled && !checkout.check_only && checkout.can_checkout && !paymentError && !["review", "pending"].includes(checkout.payment?.status ?? "") ? (
                   <Checkout plan={plan.name} monthlyPrice={plan.price} yearly={billingPeriod === "yearly"} state={checkout} />
                 ) : (
                   <Link

@@ -10,13 +10,13 @@ export function PaymentNotice({state}: {state: PayUState}) {
   if (!payment) return null;
   const labels = {
     pending: "Waiting for PayU confirmation. Please don’t pay again. This page checks automatically.",
-    paid: "Payment verified. Your prepaid term has been activated.",
+    paid: payment.plan === "CHECK" ? "₹1 payment verified. Your subscription is unchanged." : "Payment verified. Your prepaid term has been activated.",
     failed: "Payment failed. Check your account before starting another payment.",
     expired: "This checkout expired. Contact support if you were charged.",
     review: "This payment needs a manual check. Contact support with the reference below before paying again.",
   };
   return <aside role="status" className="mx-auto mb-6 max-w-xl rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left text-sm">
-    <strong>{payment.plan} · ₹{(payment.amount / 100).toLocaleString("en-IN")} · {payment.months === 12 ? "Yearly" : "Monthly"}</strong>
+    <strong>{payment.plan === "CHECK" ? "Payment check" : payment.plan} · ₹{(payment.amount / 100).toLocaleString("en-IN")}{payment.plan !== "CHECK" && (payment.months === 12 ? " · Yearly" : " · Monthly")}</strong>
     <p className="my-2">{labels[payment.status]}</p>
     <span className="break-all font-mono text-xs text-slate-600">{payment.txnid}</span>
     <Link href="/dashboard" className="ml-3 inline-block font-semibold text-emerald-800 underline">Dashboard</Link>
@@ -73,18 +73,18 @@ export function Checkout({plan, monthlyPrice, yearly, state}: Props) {
   return <>
     <button type="button" onClick={() => {setError(""); dialog.current?.showModal();}}
       className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 text-sm font-semibold text-white hover:bg-emerald-800">
-      <LockKeyhole size={16}/> {test ? "Test checkout" : "Choose " + plan}
+      <LockKeyhole size={16}/> {state.check_only ? "Check live payments · ₹1" : test ? "Test checkout" : "Choose " + plan}
     </button>
     <dialog ref={dialog} aria-labelledby={"checkout-"+plan} onCancel={e => {if (busy) e.preventDefault();}}
       className="m-auto w-[min(92vw,27rem)] rounded-3xl p-6 text-left text-slate-900 shadow-xl backdrop:bg-slate-950/50">
       <form onSubmit={submit} className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 id={"checkout-"+plan} className="text-xl font-bold">{plan} · {yearly ? "12 months" : "1 month"}</h2>
+          <h2 id={"checkout-"+plan} className="text-xl font-bold">{state.check_only ? "Live payment check" : plan + (yearly ? " · 12 months" : " · 1 month")}</h2>
           <button type="button" disabled={busy} aria-label="Close checkout" onClick={() => dialog.current?.close()}><X size={20}/></button>
         </div>
         <div className="rounded-xl bg-emerald-50 p-4">
           <strong className="text-2xl">₹{total.toLocaleString("en-IN")}</strong>
-          <p className="mt-1 text-sm">One payment in INR. Renew manually. Payment starts a new term immediately and ends any remaining trial.</p>
+          <p className="mt-1 text-sm">{state.check_only ? "This is a real ₹1 charge. Your trial and subscription will stay unchanged." : "One payment in INR. Renew manually. Payment starts a new term immediately and ends any remaining trial."}</p>
         </div>
         <label className="block text-sm font-medium">First name
           <input required name="firstname" autoComplete="given-name" maxLength={50} pattern="[A-Za-z][A-Za-z .'\-]*" title="Use English letters, spaces, apostrophes, periods or hyphens" className="mt-1 block w-full rounded-xl border border-slate-300 p-3"/>

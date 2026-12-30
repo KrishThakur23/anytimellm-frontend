@@ -250,6 +250,7 @@ async function requestWhatsAppLink(method: string, path = ""): Promise<WhatsAppL
 }
 
 export type PayUState = {
+  check_only?: boolean;
   can_checkout?: boolean;
   enabled: boolean;
   environment?: "live" | "test";

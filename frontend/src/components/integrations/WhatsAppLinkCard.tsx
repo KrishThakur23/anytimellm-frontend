@@ -33,7 +33,9 @@ export default function WhatsAppLinkCard() {
     setBusy(true);
     setError("");
     try {
-      setLink(await request());
+      const result = await request();
+      setLink(result);
+      if (result.status === "unlinked") window.dispatchEvent(new Event("whatsapp-disconnected"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not update WhatsApp. Try again.");
     } finally {
@@ -60,7 +62,7 @@ export default function WhatsAppLinkCard() {
         </div>
         <button type="button" disabled={busy} className="rounded-lg border px-4 py-2 text-sm font-medium"
           onClick={() => {
-            if (confirm("Disconnect WhatsApp from AnytimeLLM and delete its saved token? Your phone stays registered. Manage Meta permissions separately.")) void press(api.unlinkWhatsApp);
+            if (confirm("Disconnect WhatsApp from AnytimeLLM and delete its saved token? The current chats will be archived and hidden from Live Chats. Your phone stays registered. Manage Meta permissions separately.")) void press(api.unlinkWhatsApp);
           }}>Disconnect</button>
       </section>}
   </div>;

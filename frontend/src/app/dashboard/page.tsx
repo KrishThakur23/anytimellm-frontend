@@ -248,6 +248,16 @@ export default function Dashboard() {
     }
   };
 
+  useEffect(() => {
+    const clearInbox = () => {
+      setChats([]);
+      setChatsPage(1);
+      setChatsTotal(0);
+    };
+    window.addEventListener("whatsapp-disconnected", clearInbox);
+    return () => window.removeEventListener("whatsapp-disconnected", clearInbox);
+  }, []);
+
   const fetchChatsPage = async (page: number) => {
     if (!activeBusiness) return;
     try {
