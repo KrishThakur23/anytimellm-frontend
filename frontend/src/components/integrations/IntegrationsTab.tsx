@@ -57,10 +57,10 @@ export default function IntegrationsTab({ activeBusiness, onUpdateBusiness }: In
   };
 
   return (
-    <div className="space-y-8 text-left pb-24 md:pb-0">
+    <div className="space-y-6 text-left pb-24 md:pb-0">
       {/* Page Header */}
       <div>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 uppercase">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 uppercase">
           Integrations & Channels
         </h1>
         <p className="font-body text-sm text-slate-500 mt-1">
@@ -68,7 +68,7 @@ export default function IntegrationsTab({ activeBusiness, onUpdateBusiness }: In
         </p>
       </div>
 
-      <div ref={containerRef} className="space-y-8">
+      <div ref={containerRef} className="space-y-6">
         
         {/* ==================== WORKSPACE PROFILE SETTINGS ==================== */}
         <div className="space-y-4 bg-white border border-slate-200/60 p-6 rounded-2xl shadow-sm">

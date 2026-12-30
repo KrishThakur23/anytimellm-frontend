@@ -18,25 +18,25 @@ export default function SecurityPage() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-emerald-600/5 rounded-full blur-[120px] pointer-events-none z-0" />
 
       {/* Hero Header */}
-      <section className="relative pt-40 pb-16 px-6 md:px-12 max-w-4xl mx-auto w-full text-center z-10">
-        <div className="mb-6 inline-flex items-center gap-1.5 border border-emerald-200/50 bg-emerald-50/50 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm">
+      <section className="relative pt-5 md:pt-8 pb-7 md:pb-9 px-6 md:px-12 max-w-4xl mx-auto w-full text-center z-10">
+        <div className="mb-3 inline-flex items-center gap-1.5 border border-emerald-200/50 bg-emerald-50/50 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm">
           <Shield className="w-3.5 h-3.5 text-emerald-600" />
           <span className="text-[10px] tracking-[0.2em] text-emerald-700 uppercase font-bold">
             WORKSPACE SECURITY
           </span>
         </div>
-        <h1 className="font-display text-4xl md:text-5xl lg:text-6xl tracking-tight text-slate-900 mt-2 mb-6 leading-[1.1] font-extrabold">
+        <h1 className="font-display text-3xl lg:text-4xl tracking-tight text-slate-900 mt-2 mb-3 leading-tight font-extrabold">
           How to protect your workspace.
         </h1>
-        <p className="text-base md:text-xl text-slate-500 max-w-2xl mx-auto mb-12 leading-relaxed font-medium">
+        <p className="text-sm md:text-base text-slate-500 max-w-2xl mx-auto mb-6 leading-relaxed font-medium">
           Manage who can access your account, review documents before sharing, and review your Meta permissions regularly.
         </p>
       </section>
 
       {/* Core Principles Grid */}
-      <section className="px-6 md:px-12 max-w-5xl mx-auto w-full z-10 grid grid-cols-1 md:grid-cols-2 gap-6 mb-24">
+      <section className="px-6 md:px-12 max-w-5xl mx-auto w-full z-10 grid grid-cols-1 md:grid-cols-2 gap-6 mb-7">
         
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all">
           <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center mb-6">
             <Lock className="w-6 h-6 text-emerald-600" />
           </div>
@@ -46,7 +46,7 @@ export default function SecurityPage() {
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm hover:shadow-md hover:emerald-200 transition-all">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:emerald-200 transition-all">
           <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center mb-6">
             <Key className="w-6 h-6 text-emerald-600" />
           </div>
@@ -56,7 +56,7 @@ export default function SecurityPage() {
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all">
           <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center mb-6">
             <Server className="w-6 h-6 text-emerald-600" />
           </div>
@@ -66,7 +66,7 @@ export default function SecurityPage() {
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all">
           <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center mb-6">
             <Shield className="w-6 h-6 text-emerald-600" />
           </div>
@@ -79,8 +79,8 @@ export default function SecurityPage() {
       </section>
 
       {/* Compliance Checklist */}
-      <section className="px-6 md:px-12 max-w-3xl mx-auto w-full z-10 mb-32">
-        <div className="bg-slate-900 rounded-3xl p-8 md:p-12 text-white">
+      <section className="px-6 md:px-12 max-w-3xl mx-auto w-full z-10 mb-7">
+        <div className="bg-slate-900 rounded-3xl p-6 md:p-8 text-white">
           <h3 className="font-display text-2xl font-bold mb-8">Workspace checklist</h3>
           <div className="space-y-4">
             {[

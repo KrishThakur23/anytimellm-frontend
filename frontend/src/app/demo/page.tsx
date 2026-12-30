@@ -43,12 +43,12 @@ export default function DemoPage() {
       <Header />
 
       {/* ── HERO ── */}
-      <section className="pt-32 pb-16 md:pt-40 md:pb-24 px-6 text-center">
+      <section className="pt-5 md:pt-8 pb-7 md:pb-9 px-6 text-center">
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, ease: EASE }}
-          className="text-[12px] tracking-[0.3em] text-[#999] uppercase mb-6"
+          className="text-[12px] tracking-[0.3em] text-[#999] uppercase mb-3"
           style={{ fontFamily: "'SF Mono', 'Fira Code', monospace" }}
         >
           Interactive Preview
@@ -57,7 +57,7 @@ export default function DemoPage() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
-          className="font-display text-[clamp(2.2rem,6vw,4.5rem)] leading-[1.08] tracking-[-0.04em] text-[#111] font-semibold max-w-[700px] mx-auto"
+          className="font-display text-3xl lg:text-4xl leading-[1.08] tracking-[-0.04em] text-[#111] font-semibold max-w-[700px] mx-auto"
         >
           See how it works.
         </motion.h1>
@@ -65,19 +65,19 @@ export default function DemoPage() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: EASE, delay: 0.3 }}
-          className="mt-6 text-[17px] leading-[1.7] text-[#999] max-w-[440px] mx-auto"
+          className="mt-3 text-base leading-[1.7] text-[#999] max-w-[440px] mx-auto"
         >
           Watch the system autonomously read catalogs and answer complex requests, turning conversations into outcomes.
         </motion.p>
       </section>
 
       {/* ── SIMULATOR SECTION ── */}
-      <section className="px-6 md:px-12 max-w-4xl mx-auto w-full z-10 mb-28">
+      <section className="px-6 md:px-12 max-w-4xl mx-auto w-full z-10 mb-7">
         <motion.div 
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease: EASE, delay: 0.4 }}
-          className="bg-white border border-[#E5E5E0] p-4 md:p-8 rounded-[2rem] relative overflow-hidden shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] flex items-center justify-center"
+          className="bg-white border border-[#E5E5E0] p-4 md:p-6 rounded-[2rem] relative overflow-hidden shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] flex items-center justify-center"
         >
           
           <div className="w-full max-w-md aspect-[9/16] md:aspect-[9/18] bg-[#0b141a] relative flex flex-col justify-between overflow-hidden shadow-2xl rounded-[1.5rem] ring-1 ring-black/10">
@@ -164,7 +164,7 @@ export default function DemoPage() {
                   <span className="text-[10px] tracking-[0.2em] text-white/60 uppercase block mb-2 font-mono">
                     Interactive Preview
                   </span>
-                  <span className="text-[17px] tracking-tight text-white font-medium block">
+                  <span className="text-base tracking-tight text-white font-medium block">
                     Launch WhatsApp simulator
                   </span>
                 </div>
@@ -176,8 +176,8 @@ export default function DemoPage() {
       </section>
 
       {/* ── BOOKING FORM ── */}
-      <section className="py-16 px-6 md:px-12 max-w-xl mx-auto w-full z-10 mb-28" style={{ backgroundColor: "#FAFAF7" }}>
-        <div className="bg-white border border-[#E5E5E0] p-10 md:p-14 shadow-sm relative rounded-[2rem]">
+      <section className="py-8 md:py-10 px-6 md:px-12 max-w-xl mx-auto w-full z-10 mb-7" style={{ backgroundColor: "#FAFAF7" }}>
+        <div className="bg-white border border-[#E5E5E0] p-6 md:p-8 shadow-sm relative rounded-[2rem]">
           
           {formSubmitted ? (
             // Success State
@@ -188,7 +188,7 @@ export default function DemoPage() {
               <h3 className="font-display text-[24px] tracking-[-0.02em] text-[#111] mb-3 font-semibold">
                 Request received.
               </h3>
-              <p className="text-[15px] text-[#777] leading-relaxed mb-8 max-w-[320px] mx-auto">
+              <p className="text-[15px] text-[#777] leading-relaxed mb-5 max-w-[320px] mx-auto">
                 Thank you, {formData.name}. Our team will contact you at {formData.whatsappNumber} to arrange a live, tailored walkthrough.
               </p>
               <button
@@ -204,7 +204,7 @@ export default function DemoPage() {
           ) : (
             // Booking Form
             <>
-              <div className="mb-10 text-center sm:text-left">
+              <div className="mb-5 text-center sm:text-left">
                 <div className="inline-flex items-center text-[11px] font-mono tracking-[0.2em] text-[#999] uppercase mb-4">
                   Schedule a Walkthrough
                 </div>

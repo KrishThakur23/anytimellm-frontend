@@ -75,7 +75,7 @@ export default function CareersPage() {
       </div>
 
       {/* ── HERO ── */}
-      <section className="pt-32 pb-16 md:pt-48 md:pb-32 px-6 text-center relative z-10">
+      <section className="pt-5 md:pt-8 pb-7 md:pb-9 px-6 text-center relative z-10">
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -90,9 +90,9 @@ export default function CareersPage() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
-          className="font-display text-[clamp(2.5rem,7vw,5.5rem)] leading-[1.05] tracking-[-0.04em] font-extrabold max-w-[800px] mx-auto text-slate-900"
+          className="font-display text-3xl lg:text-4xl leading-[1.05] tracking-[-0.04em] font-extrabold max-w-[800px] mx-auto text-slate-900"
         >
-          Shape the future of <br className="hidden md:block"/> 
+          Shape the future of{" "}
           <span className="relative whitespace-nowrap">
             autonomous AI
             <Sparkles className="absolute -top-6 -right-8 w-8 h-8 text-[#128C7E] opacity-50" />
@@ -103,17 +103,17 @@ export default function CareersPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: EASE, delay: 0.3 }}
-          className="mt-8 text-[18px] md:text-[21px] leading-[1.6] text-slate-500 max-w-[600px] mx-auto font-medium"
+          className="mt-4 text-base leading-[1.6] text-slate-500 max-w-[600px] mx-auto font-medium"
         >
           Join a team of extraordinary builders. We're on a mission to craft software that feels human and fundamentally changes how businesses operate.
         </motion.p>
       </section>
 
       {/* ── PERKS & CULTURE ── */}
-      <section className="py-24 px-6 relative z-10">
+      <section className="py-8 md:py-10 px-6 relative z-10">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-[32px] md:text-[40px] font-display font-bold tracking-[-0.02em] text-slate-900 mb-4">
+          <div className="text-center mb-7">
+            <h2 className="text-2xl md:text-3xl font-display font-bold tracking-[-0.02em] text-slate-900 mb-4">
               Why AnytimeLLM?
             </h2>
             <p className="text-slate-500 max-w-2xl mx-auto text-lg">
@@ -121,7 +121,7 @@ export default function CareersPage() {
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-5">
             {perks.map((perk, i) => (
               <motion.div 
                 key={i}
@@ -129,7 +129,7 @@ export default function CareersPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-100px" }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="p-8 rounded-[24px] bg-white border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
+                className="p-6 rounded-[24px] bg-white border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
               >
                 <div className="w-14 h-14 rounded-full bg-slate-50 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
                   {perk.icon}
@@ -143,11 +143,11 @@ export default function CareersPage() {
       </section>
 
       {/* ── OPEN ROLES ── */}
-      <section className="py-24 px-6 relative z-10 max-w-5xl mx-auto w-full">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6 bg-slate-900 text-white p-10 rounded-[32px] overflow-hidden relative shadow-2xl">
+      <section className="py-8 md:py-10 px-6 relative z-10 max-w-5xl mx-auto w-full">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-6 bg-slate-900 text-white p-6 rounded-[32px] overflow-hidden relative shadow-2xl">
           <div className="absolute top-0 right-0 w-64 h-64 bg-[#128C7E]/30 blur-[80px] rounded-full" />
           <div className="relative z-10">
-            <h2 className="text-[32px] md:text-[40px] font-display font-bold tracking-[-0.02em] mb-4">
+            <h2 className="text-2xl md:text-3xl font-display font-bold tracking-[-0.02em] mb-4">
               Open Positions
             </h2>
             <p className="text-slate-300 text-lg">Join our growing team and make a massive impact.</p>
@@ -165,7 +165,7 @@ export default function CareersPage() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
-              className="group flex flex-col sm:flex-row items-start sm:items-center justify-between p-6 sm:p-8 rounded-[24px] bg-white border border-slate-200 hover:border-[#128C7E]/50 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer"
+              className="group flex flex-col sm:flex-row items-start sm:items-center justify-between p-6 sm:p-6 rounded-[24px] bg-white border border-slate-200 hover:border-[#128C7E]/50 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer"
               onClick={() => handleApplyClick(role.title)}
             >
               <div className="flex items-center gap-6 mb-4 sm:mb-0">
@@ -199,13 +199,13 @@ export default function CareersPage() {
       </section>
 
       {/* ── APPLICATION FORM ── */}
-      <section id="application-form" className="py-24 px-6 md:px-12 max-w-3xl mx-auto w-full z-10">
+      <section id="application-form" className="py-8 md:py-10 px-6 md:px-12 max-w-3xl mx-auto w-full z-10">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.8, ease: EASE }}
-          className="bg-white border border-slate-200 p-8 md:p-14 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.05)] relative rounded-[32px] overflow-hidden"
+          className="bg-white border border-slate-200 p-6 md:p-8 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.05)] relative rounded-[32px] overflow-hidden"
         >
           {/* Subtle gradient accent for the form */}
           <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[#128C7E] via-emerald-400 to-blue-500" />
@@ -225,11 +225,11 @@ export default function CareersPage() {
                 <h3 className="font-display text-[28px] tracking-[-0.02em] text-slate-900 mb-4 font-bold">
                   Application Received.
                 </h3>
-                <p className="text-[16px] text-slate-500 leading-relaxed mb-10 max-w-[400px] mx-auto">
+                <p className="text-[16px] text-slate-500 leading-relaxed mb-5 max-w-[400px] mx-auto">
                   Thank you, <span className="font-semibold text-slate-800">{formData.name}</span>. We've received your application and resume. Our hiring team reviews every profile carefully.
                 </p>
                 
-                <div className="bg-slate-50 border border-slate-200 p-8 rounded-2xl mb-8 relative overflow-hidden text-left">
+                <div className="bg-slate-50 border border-slate-200 p-6 rounded-2xl mb-8 relative overflow-hidden text-left">
                   <p className="text-[12px] font-mono tracking-[0.1em] text-[#128C7E] uppercase mb-3 font-bold">
                     Fast-Track Your Application
                   </p>
@@ -265,7 +265,7 @@ export default function CareersPage() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
-                <div className="mb-12 text-center sm:text-left">
+                <div className="mb-6 text-center sm:text-left">
                   <h3 className="font-display text-[32px] tracking-[-0.02em] text-slate-900 mb-3 font-bold">
                     Open Application
                   </h3>

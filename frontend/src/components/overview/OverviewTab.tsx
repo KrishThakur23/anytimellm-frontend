@@ -50,12 +50,12 @@ export default function OverviewTab({
   const hasUrgentIssues = (stats?.failed_responses ?? 0) > 0 || (stats?.pending_orders ?? 0) > 0 || (stats?.followups_due ?? 0) > 0;
 
   return (
-    <div className="space-y-12 pb-12 max-w-5xl overflow-x-hidden font-body">
+    <div className="space-y-6 pb-6 max-w-5xl overflow-x-hidden font-body">
       
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
             Mission Control
           </h1>
           <p className="text-slate-500 mt-2 text-sm max-w-2xl">
@@ -68,7 +68,7 @@ export default function OverviewTab({
 
       {/* 1. What needs attention? (Highest Priority) */}
       <section>
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex items-center gap-3 mb-4">
           <div className={`w-3 h-3 rounded-full ${hasUrgentIssues ? 'bg-red-500 animate-pulse' : 'bg-emerald-500'}`} />
           <h2 className="text-lg font-bold text-slate-900">What needs attention?</h2>
         </div>
@@ -76,7 +76,7 @@ export default function OverviewTab({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <button 
             onClick={() => onTabChange?.('orders')}
-            className="flex flex-col p-6 bg-white border border-slate-200 hover:border-amber-300 rounded-2xl shadow-sm hover:shadow-md transition-all text-left"
+            className="flex flex-col p-5 bg-white border border-slate-200 hover:border-amber-300 rounded-2xl shadow-sm hover:shadow-md transition-all text-left"
           >
             <div className="flex items-start justify-between w-full mb-4">
               <div className="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center">
@@ -90,7 +90,7 @@ export default function OverviewTab({
 
           <button 
             onClick={() => onTabChange?.('chats')}
-            className="flex flex-col p-6 bg-white border border-slate-200 hover:border-red-300 rounded-2xl shadow-sm hover:shadow-md transition-all text-left"
+            className="flex flex-col p-5 bg-white border border-slate-200 hover:border-red-300 rounded-2xl shadow-sm hover:shadow-md transition-all text-left"
           >
             <div className="flex items-start justify-between w-full mb-4">
               <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center">
@@ -104,7 +104,7 @@ export default function OverviewTab({
 
           <button 
             onClick={() => onTabChange?.('chats')}
-            className="flex flex-col p-6 bg-white border border-slate-200 hover:border-blue-300 rounded-2xl shadow-sm hover:shadow-md transition-all text-left"
+            className="flex flex-col p-5 bg-white border border-slate-200 hover:border-blue-300 rounded-2xl shadow-sm hover:shadow-md transition-all text-left"
           >
             <div className="flex items-start justify-between w-full mb-4">
               <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center">
@@ -118,14 +118,14 @@ export default function OverviewTab({
         </div>
       </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* 2. What happened? */}
         <section>
-          <div className="flex items-center gap-3 mb-6">
+          <div className="flex items-center gap-3 mb-4">
             <h2 className="text-lg font-bold text-slate-900">What happened today?</h2>
           </div>
           
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col gap-6">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col gap-5">
             {/* Primary Metric: Revenue */}
             <div className="flex items-center justify-between pb-6 border-b border-slate-100">
               <div className="flex items-center gap-4">
@@ -134,7 +134,7 @@ export default function OverviewTab({
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-500">Revenue Generated</p>
-                  <p className="font-display text-3xl font-bold text-slate-900 mt-1">
+                  <p className="font-display text-2xl font-bold text-slate-900 mt-1">
                     ₹{(stats?.revenue_today ?? 0).toLocaleString("en-IN")}
                   </p>
                 </div>
@@ -142,7 +142,7 @@ export default function OverviewTab({
             </div>
 
             {/* Secondary Metrics */}
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-2 gap-5">
               <div>
                 <div className="flex items-center gap-2 text-slate-500 mb-1">
                   <ShoppingBag className="w-4 h-4" />
@@ -172,7 +172,7 @@ export default function OverviewTab({
 
         {/* 3. What should I do next? */}
         <section>
-          <div className="flex items-center gap-3 mb-6">
+          <div className="flex items-center gap-3 mb-4">
             <h2 className="text-lg font-bold text-slate-900">What should I do next?</h2>
           </div>
           
@@ -180,7 +180,7 @@ export default function OverviewTab({
             {catalog.length === 0 ? (
               <button 
                 onClick={() => onTabChange?.("catalog")}
-                className="group flex items-center justify-between p-6 bg-primary text-white rounded-2xl shadow-md hover:bg-primary-hover transition-all text-left"
+                className="group flex items-center justify-between p-5 bg-primary text-white rounded-2xl shadow-md hover:bg-primary-hover transition-all text-left"
               >
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center">
@@ -197,7 +197,7 @@ export default function OverviewTab({
 
             <button 
               onClick={() => onTabChange?.("catalog")}
-              className="group flex items-center justify-between p-6 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-slate-300 transition-all text-left"
+              className="group flex items-center justify-between p-5 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-slate-300 transition-all text-left"
             >
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-center">
@@ -213,7 +213,7 @@ export default function OverviewTab({
 
             <button 
               onClick={() => onTabChange?.("playground")}
-              className="group flex items-center justify-between p-6 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-slate-300 transition-all text-left"
+              className="group flex items-center justify-between p-5 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-slate-300 transition-all text-left"
             >
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-center">

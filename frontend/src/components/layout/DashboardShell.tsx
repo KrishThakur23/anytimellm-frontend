@@ -81,7 +81,7 @@ export default function DashboardShell({
         {trialEnd && <TrialCountdown key={activeBusiness.id + trialEnd} workspace={activeBusiness.id} end={trialEnd} />}
 
         {/* Scrollable Center Content */}
-        <div className={workspace ? "min-h-0 flex flex-1 flex-col" : "min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 sm:p-8 relative custom-scrollbar"} data-lenis-prevent>
+        <div className={workspace ? "min-h-0 flex flex-1 flex-col" : "min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-3 sm:p-5 relative custom-scrollbar"} data-lenis-prevent>
           <ErrorBanner message={error} onDismiss={onDismissError} />
           <div className={workspace ? "min-h-0 flex-1" : "max-w-5xl mx-auto w-full"}>
             {children}

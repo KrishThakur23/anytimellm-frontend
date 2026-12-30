@@ -167,7 +167,7 @@ export default function LoginPage() {
       {/* Top Navigation Bar */}
       <header 
         ref={brandRef} 
-        className="fixed top-0 w-full z-50 bg-white/50 backdrop-blur-md h-16 flex items-center justify-between px-8 border-b border-slate-200/60"
+        className="fixed top-0 w-full z-50 bg-white/50 backdrop-blur-md h-14 flex items-center justify-between px-4 sm:px-8 border-b border-slate-200/60"
       >
         <Link 
           href="/" 
@@ -176,34 +176,34 @@ export default function LoginPage() {
           ← HOME
         </Link>
         <div className="flex items-center gap-1">
-          <span className="text-sm tracking-[0.4em] font-extrabold uppercase text-slate-900 cursor-pointer">ANYTIMELLM</span>
+          <span className="text-sm tracking-[0.2em] sm:tracking-[0.4em] font-extrabold uppercase text-slate-900 cursor-pointer">ANYTIMELLM</span>
         </div>
         <span className="font-mono text-[10px] tracking-[0.2em] text-slate-500 uppercase">Dashboard</span>
       </header>
 
       {/* Main Container */}
-      <main className="relative z-10 flex-grow flex flex-col items-center justify-center pt-28 pb-16 px-6 max-w-[500px] mx-auto w-full">
+      <main className="relative z-10 flex-grow flex flex-col items-center justify-center pt-20 pb-6 px-4 max-w-[500px] mx-auto w-full">
         <div 
           ref={formRef} 
-          className="w-full bg-white/60 backdrop-blur-xl border border-slate-200/60 p-8 md:p-10 rounded-[2rem] text-left flex flex-col justify-between shadow-xl shadow-violet-500/5 transition-all duration-300"
+          className="w-full bg-white/60 backdrop-blur-xl border border-slate-200/60 p-5 sm:p-6 rounded-[2rem] text-left flex flex-col justify-between shadow-xl shadow-violet-500/5 transition-all duration-300"
         >
           <div>
             <span className="text-[10px] tracking-[0.2em] text-violet-600 uppercase font-bold">AUTHENTICATION</span>
             <h1 className="text-2xl tracking-tight text-slate-900 font-extrabold mt-1 mb-3">Welcome Back</h1>
-            <p className="text-sm text-slate-500 mb-6 font-medium leading-relaxed">
+            <p className="text-sm text-slate-500 mb-4 font-medium leading-relaxed">
               Login with your administrator credentials to manage your business's AI assistant.
             </p>
           </div>
 
           {/* Error Banner */}
           {error && (
-            <div className="w-full mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 text-red-600 text-xs text-left font-mono">
+            <div className="w-full mb-4 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 text-red-600 text-xs text-left font-mono">
               <span className="shrink-0 mt-0.5 font-bold">!</span>
               <span className="tracking-wider">{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-[10px] tracking-[0.15em] text-slate-500 uppercase mb-1.5 font-bold">ADMIN EMAIL</label>
               <input
@@ -240,12 +240,12 @@ export default function LoginPage() {
           </form>
 
           {/* Google Sign-In Section */}
-          <div className="w-full flex flex-col items-center gap-4 mt-6 border-t border-slate-100 pt-6">
+          <div className="w-full flex flex-col items-center gap-4 mt-4 border-t border-slate-100 pt-4">
             <span className="font-mono text-[9px] tracking-[0.2em] text-slate-400 uppercase font-bold">OR CONTINUE WITH</span>
             <div id="google-signin-btn" className="w-full flex justify-center min-h-[40px] z-10"></div>
           </div>
 
-          <div className="mt-8 border-t border-slate-100 pt-6 text-center">
+          <div className="mt-4 border-t border-slate-100 pt-4 text-center">
             <span className="text-sm text-slate-500 font-medium">Don't have a workspace? </span>
             <Link 
               href="/register" 
@@ -257,7 +257,7 @@ export default function LoginPage() {
         </div>
 
         {/* Minimal Footer Info */}
-        <footer className="mt-12 flex justify-center text-slate-400 text-[10px] font-mono tracking-widest uppercase border-t border-slate-100 pt-6 w-full text-center">
+        <footer className="mt-5 flex justify-center text-slate-400 text-[10px] font-mono tracking-widest uppercase border-t border-slate-100 pt-4 w-full text-center">
           <span>🔒 JWT SECURED SESSION</span>
         </footer>
       </main>
@@ -269,7 +269,7 @@ export default function LoginPage() {
             <div>
               <span className="text-[10px] tracking-[0.2em] text-violet-600 uppercase block mb-1 font-bold">REGISTRATION</span>
               <h4 className="text-xl tracking-tight text-slate-900 font-extrabold mb-3">Name Your Workspace</h4>
-              <p className="text-sm font-medium text-slate-500 leading-relaxed mb-6">
+              <p className="text-sm font-medium text-slate-500 leading-relaxed mb-4">
                 Welcome! It looks like you're signing in with Google for the first time. Please specify a brand name.
               </p>
               

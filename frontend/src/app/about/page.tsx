@@ -45,20 +45,20 @@ function CreatorsSection() {
   const inView = useInView(ref, { amount: 0.2, once: true });
 
   return (
-    <section className="py-12 md:py-20 px-6 md:px-16" ref={ref}>
+    <section className="py-8 md:py-10 px-6 md:px-16" ref={ref}>
       <div className="max-w-[1080px] mx-auto">
         <motion.span
           initial={{ opacity: 0 }}
           animate={inView ? { opacity: 1 } : {}}
           transition={{ duration: 0.6, ease: EASE }}
-          className="text-[12px] tracking-[0.25em] text-[#999] uppercase block mb-12"
+          className="text-[12px] tracking-[0.25em] text-[#999] uppercase block mb-6"
           style={{ fontFamily: "'SF Mono', 'Fira Code', monospace" }}
         >
           Team
         </motion.span>
 
         <motion.div
-          className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-14"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-8"
           initial="hidden"
           animate={inView ? "visible" : "hidden"}
           variants={{
@@ -108,12 +108,12 @@ export default function AboutPage() {
       <Header />
 
       {/* ── HERO ── */}
-      <section className="pt-32 pb-20 md:pt-40 md:pb-28 px-6 text-center">
+      <section className="pt-5 md:pt-8 pb-7 md:pb-9 px-6 text-center">
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, ease: EASE }}
-          className="text-[12px] tracking-[0.3em] text-[#999] uppercase mb-6"
+          className="text-[12px] tracking-[0.3em] text-[#999] uppercase mb-3"
           style={{ fontFamily: "'SF Mono', 'Fira Code', monospace" }}
         >
           About
@@ -122,7 +122,7 @@ export default function AboutPage() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
-          className="font-display text-[clamp(2.2rem,6vw,4.5rem)] leading-[1.08] tracking-[-0.04em] text-[#111] font-semibold max-w-[700px] mx-auto"
+          className="font-display text-3xl lg:text-4xl leading-[1.08] tracking-[-0.04em] text-[#111] font-semibold max-w-[700px] mx-auto"
         >
           Software that
           <br />
@@ -132,7 +132,7 @@ export default function AboutPage() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: EASE, delay: 0.3 }}
-          className="mt-6 text-[17px] leading-[1.7] text-[#999] max-w-[420px] mx-auto"
+          className="mt-3 text-base leading-[1.7] text-[#999] max-w-[420px] mx-auto"
         >
           A small team obsessed with craft, building tools
           that empower businesses to serve customers better.
@@ -140,8 +140,8 @@ export default function AboutPage() {
       </section>
 
       {/* ── PHILOSOPHY ── */}
-      <section className="py-20 md:py-28 px-6 md:px-16" style={{ backgroundColor: "#F4F4F0" }}>
-        <div ref={philRef} className="max-w-[960px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
+      <section className="py-8 md:py-10 px-6 md:px-16" style={{ backgroundColor: "#F4F4F0" }}>
+        <div ref={philRef} className="max-w-[960px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           <motion.span
             initial={{ opacity: 0 }}
             animate={philInView ? { opacity: 1 } : {}}
@@ -170,7 +170,7 @@ export default function AboutPage() {
             <motion.p
               variants={fadeUp}
               custom={1}
-              className="text-[17px] leading-[1.75] text-[#777] max-w-[520px]"
+              className="text-base leading-[1.75] text-[#777] max-w-[520px]"
             >
               AI should amplify human capability, not replace it.
               Simplicity is the result of immense effort, not its absence.
@@ -184,7 +184,7 @@ export default function AboutPage() {
       <CreatorsSection />
 
       {/* ── CLOSING ── */}
-      <section className="py-24 md:py-32 px-6 text-center" style={{ backgroundColor: "#F4F4F0" }}>
+      <section className="py-8 md:py-10 px-6 text-center" style={{ backgroundColor: "#F4F4F0" }}>
         <motion.div
           ref={closingRef}
           className="max-w-[600px] mx-auto"
@@ -211,7 +211,7 @@ export default function AboutPage() {
             <br className="hidden md:block" />
             about every detail.
           </motion.p>
-          <motion.div variants={fadeUp} custom={2} className="mt-12">
+          <motion.div variants={fadeUp} custom={2} className="mt-6">
             <Link
               href="/pricing"
               className="inline-flex items-center text-[13px] font-medium text-[#111] border-b border-[#111] pb-0.5 hover:text-[#666] hover:border-[#666] transition-colors duration-300"

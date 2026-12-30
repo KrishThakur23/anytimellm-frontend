@@ -55,19 +55,19 @@ export default function TemplatesPage() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-violet-600/5 rounded-full blur-[120px] pointer-events-none z-0" />
 
       <main className="flex-1 relative z-10">
-        <section className="pt-40 pb-20 px-6 md:px-12 w-full text-center max-w-6xl mx-auto">
+        <section className="pt-5 md:pt-8 pb-7 md:pb-9 px-6 md:px-12 w-full text-center max-w-6xl mx-auto">
           
-          <div className="mb-6 inline-flex items-center gap-1.5 border border-violet-200/50 bg-violet-50/50 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm">
+          <div className="mb-3 inline-flex items-center gap-1.5 border border-violet-200/50 bg-violet-50/50 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm">
             <LayoutTemplate className="w-3.5 h-3.5 text-violet-600 fill-violet-600/20" />
             <span className="text-[10px] tracking-[0.2em] text-violet-700 uppercase font-bold">
               AGENT TEMPLATES
             </span>
           </div>
 
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.1] mb-6">
-            Start faster with <br className="hidden md:block"/> Pre-built Brains.
+          <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight mb-3">
+            Start faster with Pre-built Brains.
           </h1>
-          <p className="text-base md:text-xl text-slate-500 font-medium mb-16 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-sm md:text-base text-slate-500 font-medium mb-7 max-w-2xl mx-auto leading-relaxed">
             Copy-paste system instructions and prompts designed specifically for your industry's workflow.
           </p>
 
@@ -75,14 +75,14 @@ export default function TemplatesPage() {
             {MOCK_TEMPLATES.map((template) => (
               <div
                 key={template.id}
-                className="group p-8 bg-white/60 backdrop-blur-xl border border-slate-200/60 rounded-[2rem] hover:shadow-xl hover:shadow-violet-500/5 hover:border-violet-200 transition-all duration-300 flex flex-col justify-between cursor-pointer"
+                className="group p-6 bg-white/60 backdrop-blur-xl border border-slate-200/60 rounded-[2rem] hover:shadow-xl hover:shadow-violet-500/5 hover:border-violet-200 transition-all duration-300 flex flex-col justify-between cursor-pointer"
               >
                 <div>
                   <div className="mb-4 inline-flex px-2 py-1 bg-slate-100 rounded-md text-[10px] uppercase font-bold tracking-wider text-slate-500">
                     {template.tag}
                   </div>
                   <h3 className="text-xl font-bold tracking-tight text-slate-900 mb-3">{template.name}</h3>
-                  <p className="text-sm text-slate-500 font-medium leading-relaxed mb-8">{template.description}</p>
+                  <p className="text-sm text-slate-500 font-medium leading-relaxed mb-5">{template.description}</p>
                 </div>
                 
                 <div className="flex items-center justify-between border-t border-slate-100 pt-4">

@@ -72,11 +72,11 @@ export default function CatalogTab({
   }, {} as Record<string, CatalogItem[]>);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Page Header & Controls */}
       <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-6 mb-8">
         <div>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 uppercase">Items & Prices List</h1>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 uppercase">Items & Prices List</h1>
           <p className="font-body text-sm text-slate-500 mt-1 max-w-2xl">
             Add all products, catalog items, services, and prices here. Your automated AI chatbot assistant will automatically search this list to answer customer questions correctly.
           </p>

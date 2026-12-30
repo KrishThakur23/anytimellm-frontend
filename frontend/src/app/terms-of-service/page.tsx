@@ -17,14 +17,14 @@ export default function TermsOfServicePage() {
       <div className="absolute top-0 right-1/4 w-[800px] h-[400px] bg-violet-600/5 rounded-full blur-[120px] pointer-events-none z-0" />
 
       {/* Hero Header */}
-      <section className="relative pt-40 pb-16 px-6 md:px-12 max-w-4xl mx-auto w-full text-center z-10">
-        <div className="mb-6 inline-flex items-center gap-1.5 border border-violet-200/50 bg-violet-50/50 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm">
+      <section className="relative pt-5 md:pt-8 pb-7 md:pb-9 px-6 md:px-12 max-w-4xl mx-auto w-full text-center z-10">
+        <div className="mb-3 inline-flex items-center gap-1.5 border border-violet-200/50 bg-violet-50/50 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm">
           <Scale className="w-3.5 h-3.5 text-violet-600 animate-pulse" />
           <span className="text-[10px] tracking-[0.2em] text-violet-700 uppercase font-bold">
             USER AGREEMENT
           </span>
         </div>
-        <h1 className="text-4xl md:text-5xl lg:text-6xl tracking-tight text-slate-900 mt-2 mb-6 leading-[1.1] font-extrabold">
+        <h1 className="text-3xl lg:text-4xl tracking-tight text-slate-900 mt-2 mb-3 leading-tight font-extrabold">
           Terms of Service
         </h1>
         <p className="text-base md:text-lg text-slate-500 max-w-xl mx-auto leading-relaxed font-medium">
@@ -33,7 +33,7 @@ export default function TermsOfServicePage() {
       </section>
 
       {/* Content Section */}
-      <section className="px-6 md:px-12 max-w-4xl mx-auto w-full z-10 mb-24 text-base text-slate-600 space-y-10 leading-relaxed">
+      <section className="px-6 md:px-12 max-w-4xl mx-auto w-full z-10 mb-7 text-base text-slate-600 space-y-6 leading-relaxed">
         
         {/* Quick Summaries Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -61,7 +61,7 @@ export default function TermsOfServicePage() {
         </div>
 
         {/* Detailed Terms Container */}
-        <div className="border border-slate-200/60 bg-white/50 backdrop-blur-xl p-8 md:p-12 space-y-10 rounded-[2.5rem] shadow-xl shadow-slate-200/20">
+        <div className="border border-slate-200/60 bg-white/50 backdrop-blur-xl p-6 md:p-8 space-y-6 rounded-[2.5rem] shadow-xl shadow-slate-200/20">
           
           <div className="space-y-4">
             <h2 className="text-xl tracking-tight text-slate-900 font-bold border-b border-slate-200 pb-3">

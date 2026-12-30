@@ -144,7 +144,7 @@ business_id=<workspace-uuid>&url=https%3A%2F%2Fyoursite.com%2Fshipping-policy`}<
 
       <Header />
 
-      <div className="max-w-7xl mx-auto w-full px-6 md:px-12 py-24 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 flex-1">
+      <div className="max-w-7xl mx-auto w-full px-6 md:px-12 py-8 md:py-10 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
         {/* Sidebar navigation */}
         <aside className="lg:col-span-3">
           <div className="sticky top-24 space-y-1">
@@ -155,7 +155,7 @@ business_id=<workspace-uuid>&url=https%3A%2F%2Fyoursite.com%2Fshipping-policy`}<
               <button
                 key={section.id}
                 onClick={() => setActiveSection(section.id)}
-                className={`w-full flex items-center gap-3 px-4 py-3.5 text-sm font-semibold transition-all rounded-xl cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-semibold transition-all rounded-xl cursor-pointer ${
                   activeSection === section.id
                     ? "bg-white border border-slate-200 text-slate-900 shadow-sm"
                     : "text-slate-500 hover:text-slate-800"
@@ -171,7 +171,7 @@ business_id=<workspace-uuid>&url=https%3A%2F%2Fyoursite.com%2Fshipping-policy`}<
         </aside>
 
         {/* Content Panel */}
-        <main className="lg:col-span-9 bg-white border border-slate-200 shadow-xl shadow-slate-100/50 p-8 md:p-14 rounded-3xl min-h-[500px]">
+        <main className="lg:col-span-9 bg-white border border-slate-200 shadow-xl shadow-slate-100/50 p-6 md:p-8 rounded-3xl min-h-[500px]">
           {sections.find((s) => s.id === activeSection)?.content}
         </main>
       </div>

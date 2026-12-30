@@ -40,32 +40,32 @@ export default function BlogPage() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-violet-600/5 rounded-full blur-[120px] pointer-events-none z-0" />
 
       <main className="flex-1 relative z-10">
-        <section className="pt-40 pb-20 px-6 md:px-12 w-full max-w-6xl mx-auto">
+        <section className="pt-5 md:pt-8 pb-7 md:pb-9 px-6 md:px-12 w-full max-w-6xl mx-auto">
           
-          <div className="text-center mb-16">
-            <div className="mb-6 inline-flex items-center gap-1.5 border border-violet-200/50 bg-violet-50/50 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm mx-auto">
+          <div className="text-center mb-7">
+            <div className="mb-3 inline-flex items-center gap-1.5 border border-violet-200/50 bg-violet-50/50 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm mx-auto">
               <BookOpen className="w-3.5 h-3.5 text-violet-600 fill-violet-600/20" />
               <span className="text-[10px] tracking-[0.2em] text-violet-700 uppercase font-bold">
                 RESOURCES & INSIGHTS
               </span>
             </div>
 
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.1] mb-6">
+            <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight mb-3">
               The AnytimeLLM Blog.
             </h1>
-            <p className="text-base md:text-xl text-slate-500 font-medium max-w-2xl mx-auto leading-relaxed">
+            <p className="text-sm md:text-base text-slate-500 font-medium max-w-2xl mx-auto leading-relaxed">
               Stories, strategies, and updates on building autonomous customer service for your business.
             </p>
           </div>
 
           {/* Featured Post */}
-          <div className="mb-12 rounded-[2.5rem] bg-white/60 backdrop-blur-xl border border-slate-200/60 p-8 md:p-12 hover:shadow-xl hover:shadow-violet-500/5 transition-all duration-300 cursor-pointer group">
-            <div className="flex flex-col md:flex-row gap-8 items-center">
+          <div className="mb-6 rounded-[2.5rem] bg-white/60 backdrop-blur-xl border border-slate-200/60 p-6 md:p-8 hover:shadow-xl hover:shadow-violet-500/5 transition-all duration-300 cursor-pointer group">
+            <div className="flex flex-col md:flex-row gap-5 items-center">
               <div className="flex-1 space-y-6">
                 <div className="inline-flex px-3 py-1 bg-violet-100 text-violet-700 rounded-full text-xs font-bold tracking-wide uppercase">
                   Featured
                 </div>
-                <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 group-hover:text-violet-600 transition-colors">
+                <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 group-hover:text-violet-600 transition-colors">
                   Why 24/7 Responsiveness is the New Storefront
                 </h2>
                 <p className="text-slate-500 text-lg leading-relaxed">
@@ -91,14 +91,14 @@ export default function BlogPage() {
             {MOCK_POSTS.map((post) => (
               <div
                 key={post.id}
-                className="group p-8 bg-white/60 backdrop-blur-xl border border-slate-200/60 rounded-[2rem] hover:shadow-xl hover:shadow-violet-500/5 hover:border-violet-200 transition-all duration-300 flex flex-col justify-between cursor-pointer"
+                className="group p-6 bg-white/60 backdrop-blur-xl border border-slate-200/60 rounded-[2rem] hover:shadow-xl hover:shadow-violet-500/5 hover:border-violet-200 transition-all duration-300 flex flex-col justify-between cursor-pointer"
               >
                 <div>
                   <div className="mb-4 inline-flex px-2 py-1 bg-slate-100 rounded-md text-[10px] uppercase font-bold tracking-wider text-slate-500">
                     {post.category}
                   </div>
                   <h3 className="text-xl font-bold tracking-tight text-slate-900 mb-3 group-hover:text-violet-600 transition-colors line-clamp-2">{post.title}</h3>
-                  <p className="text-sm text-slate-500 font-medium leading-relaxed mb-8 line-clamp-3">{post.excerpt}</p>
+                  <p className="text-sm text-slate-500 font-medium leading-relaxed mb-5 line-clamp-3">{post.excerpt}</p>
                 </div>
                 
                 <div className="flex items-center justify-between border-t border-slate-100 pt-4">

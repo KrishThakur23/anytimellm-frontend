@@ -9,14 +9,14 @@ export default function SandboxPage() {
   const [activeTab, setActiveTab] = useState("logs");
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-300 font-mono text-sm relative selection:bg-violet-900/50 selection:text-violet-200 flex flex-col">
+    <div className="min-h-full overflow-x-clip bg-slate-950 text-slate-300 font-mono text-sm relative selection:bg-violet-900/50 selection:text-violet-200 flex flex-col">
       {/* Dark Mode Background Orb */}
       <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-violet-600/10 rounded-full blur-[150px] pointer-events-none z-0" />
       <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none z-0" />
       <div className="absolute inset-0 z-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:24px_24px] opacity-20" />
 
       {/* Top Navigation Bar */}
-      <header className="fixed top-0 w-full z-50 bg-slate-950/80 backdrop-blur-md h-16 flex items-center justify-between px-8 border-b border-slate-800">
+      <header className="relative w-full z-50 bg-slate-950/80 backdrop-blur-md h-12 flex items-center justify-between px-4 border-b border-slate-800">
         <Link 
           href="/" 
           className="text-[10px] tracking-[0.2em] text-slate-500 uppercase hover:text-slate-300 transition-colors duration-300 font-bold"
@@ -25,16 +25,16 @@ export default function SandboxPage() {
         </Link>
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-[10px] tracking-[0.3em] font-extrabold uppercase text-slate-300">SANDBOX_ENV</span>
+          <span className="text-[10px] tracking-widest font-extrabold uppercase text-slate-300">SANDBOX_ENV</span>
         </div>
         <span className="text-[10px] tracking-[0.2em] text-violet-400 uppercase font-bold">API v2.0.4</span>
       </header>
 
-      <main className="relative z-10 flex-grow pt-24 pb-12 px-6 max-w-[1400px] mx-auto w-full flex flex-col lg:flex-row gap-6">
+      <main className="relative z-10 flex-grow pt-4 pb-6 px-4 max-w-[1400px] mx-auto w-full flex flex-col lg:flex-row gap-4">
         
         {/* Left Sidebar */}
-        <div className="w-full lg:w-64 shrink-0 flex flex-col gap-2">
-          <div className="text-[10px] tracking-[0.2em] text-slate-500 uppercase font-bold px-4 mb-2">Modules</div>
+        <div className="w-full lg:w-52 shrink-0 grid grid-cols-2 lg:flex lg:flex-col gap-2">
+          <div className="text-[10px] tracking-[0.2em] text-slate-500 uppercase font-bold px-2 col-span-2">Modules</div>
           {[
             { id: "logs", icon: <Terminal className="w-4 h-4" />, label: "System Logs" },
             { id: "vector", icon: <Database className="w-4 h-4" />, label: "Vector DB" },
@@ -44,7 +44,7 @@ export default function SandboxPage() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-300 text-xs font-bold uppercase tracking-wider ${
+              className={`flex items-center gap-2 px-2 py-2.5 rounded-xl transition-all duration-300 text-xs font-bold uppercase tracking-wider ${
                 activeTab === tab.id 
                   ? "bg-violet-600/10 text-violet-400 border border-violet-600/20" 
                   : "text-slate-500 hover:bg-slate-900 hover:text-slate-300 border border-transparent"
@@ -55,7 +55,7 @@ export default function SandboxPage() {
             </button>
           ))}
 
-          <div className="mt-auto pt-8">
+          <div className="col-span-2 mt-auto lg:pt-4">
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
               <div className="flex items-center gap-2 mb-3">
                 <Server className="w-4 h-4 text-emerald-500" />
@@ -104,7 +104,7 @@ export default function SandboxPage() {
                 <div className="text-emerald-400">[OK] WhatsApp linked</div>
                 <div className="text-emerald-400">[OK] Memory nodes synchronized</div>
                 <div className="text-slate-500">Waiting for incoming events...</div>
-                <div className="mt-6 flex items-start gap-3">
+                <div className="mt-4 flex items-start gap-3">
                   <span className="text-violet-400 shrink-0">14:02:41</span>
                   <span className="text-slate-300">
                     <span className="text-blue-400">[EVENT]</span> message.received
