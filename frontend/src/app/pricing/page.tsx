@@ -34,13 +34,19 @@ export default function PricingPage() {
         setPaymentError(id && !data.payment ? "Payment unavailable for this workspace." : "");
         if (data.payment?.status === "pending") timer = setTimeout(refresh, 15000);
       } catch {
-        if (active) setPaymentError("Couldn’t check payment status. Reload before trying to pay.");
+        if (!active) return;
+        setPaymentError("We couldn’t verify your payment status. Sign in again if your session expired. We’ll retry in 30 seconds.");
+        timer = setTimeout(refresh, 30000);
       }
     };
     const reload = (event: PageTransitionEvent) => { if (event.persisted) window.location.reload(); };
+    const accountChanged = (event: StorageEvent) => {
+      if (!event.key || event.key === "anytimellm-token") window.location.reload();
+    };
+    window.addEventListener("storage", accountChanged);
     window.addEventListener("pageshow", reload);
     void refresh();
-    return () => {active = false; clearTimeout(timer); window.removeEventListener("pageshow", reload);};
+    return () => {active = false; clearTimeout(timer); window.removeEventListener("storage", accountChanged); window.removeEventListener("pageshow", reload);};
   }, []);
 
   const plans = [
@@ -130,8 +136,14 @@ export default function PricingPage() {
           Start a 7-day trial with an eligible verified WhatsApp number. No payment details required. Renew manually.
         </p>
 
-        {paymentError && <p role="alert" className="mb-5 text-sm text-amber-800">{paymentError}</p>}
+        {paymentError && <p role="alert" className="mb-5 text-sm text-amber-800">{paymentError} <Link href="/login" className="underline">Sign in</Link> · <Link href="/pricing" className="underline">Check latest payment</Link></p>}
         <PaymentNotice state={checkout} />
+        {checkout.active_until && <p className="mb-6 text-sm text-emerald-800">
+          Your paid plan is active until {new Date(checkout.active_until).toLocaleString("en-IN", {dateStyle: "medium", timeStyle: "short"})}. You can renew here when it ends.
+        </p>}
+        {isLoggedIn && !checkout.enabled && !paymentError && <p className="mb-6 text-sm text-slate-600">
+          Online checkout is unavailable for this login. Only workspace owners can purchase a plan.
+        </p>}
         {checkout.enabled && checkout.check_only && checkout.can_checkout && !paymentError &&
           !["review", "pending"].includes(checkout.payment?.status ?? "") && (
             <div className="mx-auto mb-6 max-w-sm">
@@ -199,7 +211,7 @@ export default function PricingPage() {
                 {plan.desc}
               </p>
 
-              <div className="flex items-baseline gap-1 mb-8 border-b border-slate-200/60 pb-6">
+              <div className="flex flex-wrap items-baseline gap-1 mb-8 border-b border-slate-200/60 pb-6">
                 <span className="font-mono text-lg text-[#128C7E] mr-1 font-bold">₹</span>
                 <span className="font-display text-4xl md:text-5xl font-bold tracking-tight text-slate-900">
                   {plan.price}
@@ -209,7 +221,7 @@ export default function PricingPage() {
                 </span>
                 {billingPeriod === "yearly" && (
                   <span className="font-mono text-[8px] text-emerald-600 block tracking-wider uppercase ml-2.5 font-bold">
-                    Billed annually
+                    ₹{(Number(plan.price.replaceAll(",", "")) * 12).toLocaleString("en-IN")} billed annually
                   </span>
                 )}
               </div>
@@ -230,7 +242,9 @@ export default function PricingPage() {
 
             {plan.name !== "Agency" ? (
               <>
-                {!isLoggedIn ? (
+                {paymentError ? (
+                  <button onClick={() => window.location.reload()} className="h-12 rounded-xl bg-slate-900 text-sm text-white">Refresh payment status</button>
+                ) : !isLoggedIn ? (
                   <Link
                     href="/register"
                     className={`w-full h-12 font-mono text-xs tracking-[0.2em] uppercase flex items-center justify-center gap-1.5 transition-all duration-300 rounded-xl font-bold ${

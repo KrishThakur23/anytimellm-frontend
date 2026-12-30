@@ -9,9 +9,9 @@ export function PaymentNotice({state}: {state: PayUState}) {
   const payment = state.payment;
   if (!payment) return null;
   const labels = {
-    pending: "Waiting for PayU confirmation. Please don’t pay again. This page checks automatically.",
-    paid: payment.plan === "CHECK" ? "₹1 payment verified. Your subscription is unchanged." : "Payment verified. Your prepaid term has been activated.",
-    failed: "Payment failed. Check your account before starting another payment.",
+    pending: "Waiting for PayU confirmation. Please don’t pay again. This page checks automatically. You can also return here later.",
+    paid: payment.plan === "CHECK" ? "₹1 payment verified. Your subscription is unchanged." : "Payment verified. Your prepaid term was activated.",
+    failed: "Payment failed. If money was debited, contact support with this reference before retrying.",
     expired: "This checkout expired. Contact support if you were charged.",
     review: "This payment needs a manual check. Contact support with the reference below before paying again.",
   };
@@ -51,9 +51,11 @@ export function Checkout({plan, monthlyPrice, yearly, state}: Props) {
         firstname: String(data.get("firstname")).trim(), phone: String(data.get("phone")).trim()
       });
       if (action !== (test ? "https://test.payu.in/_payment" : "https://secure.payu.in/_payment") ||
-          fields.amount !== total.toFixed(2)) {
+          fields.amount !== total.toFixed(2) || !/^[a-f0-9]{20}$/.test(fields.txnid)) {
         throw new Error("The payment details changed. Reload the pricing page.");
       }
+      // Back navigation must check the open order before another payment.
+      window.history.replaceState(null, "", "/pricing?payment=" + fields.txnid);
       const form = document.createElement("form");
       form.method = "POST";
       form.action = action;
@@ -94,6 +96,7 @@ export function Checkout({plan, monthlyPrice, yearly, state}: Props) {
         </label>
         <p className="text-xs text-slate-600">Your name, number and account email will be shared with PayU for checkout.</p>
         {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+        {error && <a className="block text-sm text-emerald-800 underline" href="/pricing">Check latest payment before retrying</a>}
         <button type="submit" disabled={busy} className="w-full rounded-xl bg-emerald-700 p-3 font-semibold text-white disabled:opacity-60">
           {busy ? "Opening PayU…" : test ? "Continue to PayU test mode" : "Continue to PayU"}
         </button>

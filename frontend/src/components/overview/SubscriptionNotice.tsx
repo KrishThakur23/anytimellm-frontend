@@ -33,7 +33,7 @@ export default function SubscriptionNotice({plan, connect}: {plan: Subscription;
     text = "Your dashboard and saved data are available. You can still reply manually in Live Chats.";
   } else if (plan.status === "past_due") {
     title = "Payment failed";
-    text = `Your 24-hour grace period ends on ${deadline}. Contact support to renew manually.`;
+    text = `Your 24-hour grace period ends on ${deadline}. Choose a plan to retry your payment.`;
   } else if (trial) {
     title = "7-day trial";
     text = `AI replies are available until ${deadline}. Your trial won’t renew automatically.`;
@@ -48,8 +48,10 @@ export default function SubscriptionNotice({plan, connect}: {plan: Subscription;
         {full && " · Only customers already counted can receive AI replies until renewal."}
       </p>}
     </div>
-    {waiting || reconnect
-      ? <button onClick={connect} className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white">Connect WhatsApp</button>
-      : <Link href="/pricing" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white">View plans</Link>}
+    <div className="flex flex-wrap gap-2">
+    {(waiting || reconnect) &&
+      <button onClick={connect} className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white">Connect WhatsApp</button>}
+      <Link href="/pricing" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white">{plan.status === "past_due" ? "Retry payment" : plan.status === "expired" ? "Renew plan" : "View plans"}</Link>
+    </div>
   </section>;
 }
