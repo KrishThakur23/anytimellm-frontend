@@ -162,6 +162,7 @@ export interface Lead {
 }
 
 export interface Message {
+  delivery_failed?: boolean | null;
   id: string;
   conversation_id: string;
   sender: 'customer' | 'agent';

@@ -19,6 +19,9 @@ import { displayPhone } from "@/lib/contact";
 
 function reviewNotice(chat: Conversation) {
   if (!chat.is_ai_paused) return null;
+  if (chat.ai_pause_reason === "delivery_failed") {
+    return "WhatsApp couldn’t deliver the last reply. Check the conversation before replying manually or resuming AI.";
+  }
   if (chat.ai_pause_reason === "reply_unconfirmed") {
     return "Reply unconfirmed. Check WhatsApp and any order or booking changes before responding.";
   }
@@ -558,6 +561,11 @@ export default function ChatsTab({
                       <div key={m.id || idx} className={`flex ${isAgent ? "justify-end" : "justify-start"}`}>
                         <div className={`max-w-[85%] rounded-xl px-3 py-2 text-[15px] leading-snug text-slate-900 shadow-sm ${isAgent ? "rounded-tr-sm bg-[#d9fdd3]" : "rounded-tl-sm bg-white"}`}>
                           <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.content}</span>
+                          {m.delivery_failed && (
+                            <span className="mt-1 flex items-center gap-1 text-xs font-semibold text-red-800">
+                              <AlertCircle size={14} aria-hidden="true" /> Not delivered
+                            </span>
+                          )}
                           <time className="float-right ml-3 mt-1 text-[11px] text-slate-500">{getFormatTimeOnly(m.created_at)}</time>
                         </div>
                       </div>
