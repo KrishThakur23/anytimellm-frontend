@@ -7,7 +7,7 @@ import { api, type PayUState } from "@/lib/api";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import CtaBanner from "@/components/layout/CtaBanner";
-import { Check, ArrowRight, Star, ShieldCheck } from "lucide-react";
+import { Check, ArrowRight, ShieldCheck } from "lucide-react";
 import FloatingParticles from "@/components/effects/FloatingParticles";
 
 export default function PricingPage() {
@@ -120,22 +120,41 @@ export default function PricingPage() {
       <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-[#25D366]/[0.03] rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute top-[400px] right-1/4 w-[400px] h-[400px] bg-[#128C7E]/[0.02] rounded-full blur-[100px] pointer-events-none" />
 
-      {/* Hero Header */}
-      <section className="relative pt-36 pb-12 px-6 md:px-12 max-w-7xl mx-auto w-full text-center z-10">
-        <div className="mb-4 inline-flex items-center gap-1.5 border border-[#25D366]/20 bg-[#25D366]/10 px-3 py-1" style={{ borderRadius: '9999px' }}>
-          <Star className="w-3 h-3 text-[#128C7E] fill-current animate-pulse" />
-          <span className="font-mono text-[9px] tracking-[0.25em] text-[#128C7E] uppercase font-bold">
-            FLEXIBLE PLANS
-          </span>
+      <section className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-5 md:px-8 lg:px-12 md:pt-8">
+        <div className="mb-6 flex flex-col items-center justify-between gap-5 text-center md:flex-row md:text-left">
+          <div>
+            <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 lg:text-4xl">
+              {checkout.workspace_locked ? "Reopen your workspace" : "Choose your plan"}
+            </h1>
+            <p className="mt-1.5 text-sm text-slate-600 md:text-base">
+              {checkout.workspace_locked ? "Pay once for a month or a year. Renew manually." : "Try AnytimeLLM free for 15 days. No card required."}
+            </p>
+          </div>
+          {/* Toggle Billing Period */}
+          <div className="inline-flex shrink-0 items-center gap-2 bg-slate-100 border border-slate-200/60 p-1 rounded-full backdrop-blur-md">
+            <button
+              aria-pressed={billingPeriod === "monthly"}
+              onClick={() => setBillingPeriod("monthly")}
+              className={`font-mono text-[9px] tracking-widest uppercase px-5 py-2.5 transition-all duration-300 cursor-pointer rounded-full ${
+                billingPeriod === "monthly" ? "bg-white text-slate-900 font-bold shadow-sm" : "text-slate-500 hover:text-slate-900"
+              }`}
+            >
+              Monthly
+            </button>
+            <button
+              aria-pressed={billingPeriod === "yearly"}
+              onClick={() => setBillingPeriod("yearly")}
+              className={`font-mono text-[9px] tracking-widest uppercase px-5 py-2.5 transition-all duration-300 relative cursor-pointer rounded-full ${
+                billingPeriod === "yearly" ? "bg-white text-slate-900 font-bold shadow-sm" : "text-slate-500 hover:text-slate-900"
+              }`}
+            >
+              Yearly
+              <span className="absolute -top-3.5 -right-3 px-2 py-0.5 bg-emerald-500 text-[7px] text-white tracking-widest rounded-full font-bold shadow-sm">
+                -20%
+              </span>
+            </button>
+          </div>
         </div>
-        
-        <h1 className="font-display text-4xl md:text-6xl tracking-tight text-slate-900 mt-2 mb-4 max-w-3xl mx-auto leading-tight font-extrabold">
-          {checkout.workspace_locked ? "Choose a plan to reopen your workspace" : "Transparent, Business-First Pricing"}
-        </h1>
-        <p className="font-body text-base md:text-lg text-slate-500 italic max-w-xl mx-auto mb-10 leading-relaxed">
-          {checkout.workspace_locked ? "Pay once for a month or a year. Renew manually." : "Try AnytimeLLM free for 15 days. No card required."}
-        </p>
-
         {paymentError && <p role="alert" className="mb-5 text-sm text-amber-800">{paymentError} <Link href="/login" className="underline">Sign in</Link> · <Link href="/pricing" className="underline">Check latest payment</Link></p>}
         {checkout.workspace_locked && (
           <section className="mx-auto mb-6 max-w-xl rounded-2xl border border-amber-200 bg-amber-50 p-5 text-left" role="status">
@@ -161,42 +180,16 @@ export default function PricingPage() {
               <Checkout plan="CHECK" monthlyPrice="1" yearly={false} state={checkout} />
             </div>
           )}
-
-        {/* Toggle Billing Period */}
-        <div className="inline-flex items-center gap-2 bg-slate-100 border border-slate-200/60 p-1 rounded-full backdrop-blur-md">
-          <button
-            onClick={() => setBillingPeriod("monthly")}
-            className={`font-mono text-[9px] tracking-widest uppercase px-5 py-2.5 transition-all duration-300 cursor-pointer rounded-full ${
-              billingPeriod === "monthly" ? "bg-white text-slate-900 font-bold shadow-sm" : "text-slate-500 hover:text-slate-900"
-            }`}
-          >
-            Monthly
-          </button>
-          <button
-            onClick={() => setBillingPeriod("yearly")}
-            className={`font-mono text-[9px] tracking-widest uppercase px-5 py-2.5 transition-all duration-300 relative cursor-pointer rounded-full ${
-              billingPeriod === "yearly" ? "bg-white text-slate-900 font-bold shadow-sm" : "text-slate-500 hover:text-slate-900"
-            }`}
-          >
-            Yearly
-            <span className="absolute -top-3.5 -right-3 px-2 py-0.5 bg-emerald-500 text-[7px] text-white tracking-widest rounded-full font-bold shadow-sm">
-              -20%
-            </span>
-          </button>
-        </div>
       </section>
 
-
-
-
       {/* Pricing Cards Section */}
-      <section className="py-8 px-6 md:px-12 max-w-7xl mx-auto w-full z-10 grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+      <section className="pb-8 px-5 md:px-8 lg:px-12 max-w-7xl mx-auto w-full z-10 grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 items-stretch">
         {plans.map((plan) => (
           <div
             key={plan.name}
-            className={`flex flex-col justify-between p-8 md:p-10 relative transition-all duration-500 rounded-3xl ${
+            className={`flex flex-col justify-between min-w-0 p-6 md:px-5 lg:p-7 relative transition-all duration-500 rounded-3xl ${
               plan.popular 
-                ? "border border-[#25D366]/40 bg-white shadow-xl scale-[1.02] ring-1 ring-[#25D366]/20 shadow-[#25D366]/10" 
+                ? "border border-[#25D366]/40 bg-white shadow-xl ring-1 ring-[#25D366]/20 shadow-[#25D366]/10"
                 : "border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-slate-300 shadow-sm hover:shadow-md"
             }`}
           >
@@ -206,7 +199,7 @@ export default function PricingPage() {
             )}
 
             {plan.popular && (
-              <span className="absolute top-4 right-8 bg-[#128C7E] text-white font-mono text-[8px] tracking-[0.2em] uppercase font-bold py-1 px-3 rounded-full shadow-sm">
+              <span className="absolute top-4 right-4 bg-[#128C7E] text-white font-mono text-[8px] tracking-[0.2em] uppercase font-bold py-1 px-3 rounded-full shadow-sm">
                 Most Popular
               </span>
             )}
@@ -218,26 +211,26 @@ export default function PricingPage() {
               <h3 className="font-display text-2xl md:text-3xl tracking-tight text-slate-900 mb-2 font-bold">
                 {plan.name}
               </h3>
-              <p className="font-body text-xs text-slate-500 leading-relaxed mb-8">
+              <p className="font-body text-xs text-slate-500 leading-relaxed mb-4 md:min-h-[5em] lg:min-h-[3.5em]">
                 {plan.desc}
               </p>
 
-              <div className="flex flex-wrap items-baseline gap-1 mb-8 border-b border-slate-200/60 pb-6">
+              <div className="flex flex-wrap items-baseline gap-1 mb-5 border-b border-slate-200/60 pb-4">
                 <span className="font-mono text-lg text-[#128C7E] mr-1 font-bold">₹</span>
-                <span className="font-display text-4xl md:text-5xl font-bold tracking-tight text-slate-900">
+                <span className="font-display text-4xl xl:text-5xl font-bold tracking-tight text-slate-900">
                   {plan.price}
                 </span>
                 <span className="font-mono text-[9px] tracking-widest text-slate-400 uppercase ml-2">
                   / month
                 </span>
                 {billingPeriod === "yearly" && (
-                  <span className="font-mono text-[8px] text-emerald-600 block tracking-wider uppercase ml-2.5 font-bold">
+                  <span className="basis-full text-xs font-semibold text-emerald-700">
                     ₹{(Number(plan.price.replaceAll(",", "")) * 12).toLocaleString("en-IN")} billed annually
                   </span>
                 )}
               </div>
 
-              <ul className="space-y-4 mb-8">
+              <ul className="space-y-3 mb-6">
                 {plan.features.map((feat, idx) => (
                   <li key={idx} className="flex items-start gap-3">
                     <div className="w-4 h-4 rounded-full border border-[#25D366]/20 bg-[#25D366]/10 flex items-center justify-center shrink-0 mt-0.5">
