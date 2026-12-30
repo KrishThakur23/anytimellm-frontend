@@ -90,7 +90,7 @@ export default function CtaBannerV2() {
           href="/register"
           className="h-16 px-10 bg-slate-900 hover:bg-slate-800 text-white rounded-[1rem] font-body font-semibold text-lg tracking-wide shadow-2xl shadow-slate-900/20 flex items-center gap-3 transition-transform hover:scale-105 mb-6"
         >
-          Get Started Now <ArrowRight className="w-5 h-5" />
+          Start for free <ArrowRight className="w-5 h-5" />
         </Link>
         <p className="mb-16 font-body text-xs font-bold text-slate-400 uppercase tracking-widest">No credit card required</p>
 

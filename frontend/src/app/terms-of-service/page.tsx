@@ -112,7 +112,7 @@ export default function TermsOfServicePage() {
               5. Support & Refund Policy
             </h2>
             <p className="text-slate-600 font-medium">
-              Starter and Growth tiers receive email support. Agency tier includes dedicated uptime managers. Eligible customers receive one 7-day trial per verified WhatsApp number without providing payment details. Plans renew manually. All sales are final upon billing cycle renewal, and we do not issue partial refunds for mid-month cancellations.
+              Starter and Growth tiers receive email support. Agency tier includes dedicated uptime managers. A 15-day trial begins at signup without payment details. Trial AI replies require an eligible verified WhatsApp number. Each number can be used for one trial. When the trial expires, workspace access is locked until payment is verified. Plans renew manually. All sales are final upon billing cycle renewal, and we do not issue partial refunds for mid-month cancellations.
             </p>
           </div>
 

@@ -15,14 +15,18 @@ export default function SubscriptionNotice({plan, connect}: {plan: Subscription;
   if (typeof plan.can_use_bot !== "boolean") return null;
   const trial = plan.status === "trialing";
   const waiting = plan.reason === "awaiting_verification";
-  const reconnect = trial && !plan.can_use_bot;
+  const setup = trial && plan.reason === "signup_trial";
+  const reconnect = trial && !plan.can_use_bot && !setup && plan.reason !== "trial_used";
   const full = plan.customer_limit >= 0 && plan.customers_used >= plan.customer_limit;
   const date = plan.grace_end || plan.subscription_end_date;
   const deadline = date && new Date(date).toLocaleString(undefined, {dateStyle: "medium", timeStyle: "short"});
   let title = plan.plan_type + " plan";
   let text = deadline ? `Your plan ends on ${deadline}. Renew manually to keep AI replies active.` : "";
-  if (waiting) {
-    title = "Start your 7-day trial";
+  if (setup) {
+    title = "Your 15-day trial is running";
+    text = `Connect an eligible WhatsApp Business number to enable AI replies. Your trial ends on ${deadline}.`;
+  } else if (waiting) {
+    title = "Start your 15-day trial";
     text = "Connect an eligible WhatsApp Business number through Meta. One trial per verified number. No payment details required.";
   } else if (reconnect) {
     title = "Reconnect your trial number";
@@ -30,13 +34,13 @@ export default function SubscriptionNotice({plan, connect}: {plan: Subscription;
   } else if (!plan.can_use_bot) {
     title = plan.reason === "trial_used" ? "This number has already used its trial" :
       plan.reason === "expired_trial" ? "Your trial has ended" : "AI replies are paused";
-    text = "Your dashboard and saved data are available. You can still reply manually in Live Chats.";
+    text = "Choose a plan to enable AI replies for this workspace.";
   } else if (plan.status === "past_due") {
     title = "Payment failed";
     text = `Your 24-hour grace period ends on ${deadline}. Choose a plan to retry your payment.`;
   } else if (trial) {
-    title = "7-day trial";
-    text = `AI replies are available until ${deadline}. Your trial won’t renew automatically.`;
+    title = "15-day trial";
+    text = `AI replies are available until ${deadline}. Choose a plan by then to keep your workspace open.`;
   }
   const attention = !plan.can_use_bot || full || plan.status === "past_due";
   return <section className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 ${attention && !waiting ? "border-amber-200 bg-amber-50" : "border-emerald-200 bg-emerald-50"}`}>
@@ -49,7 +53,7 @@ export default function SubscriptionNotice({plan, connect}: {plan: Subscription;
       </p>}
     </div>
     <div className="flex flex-wrap gap-2">
-    {(waiting || reconnect) &&
+    {(setup || waiting || reconnect) &&
       <button onClick={connect} className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white">Connect WhatsApp</button>}
       <Link href="/pricing" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white">{plan.status === "past_due" ? "Retry payment" : plan.status === "expired" ? "Renew plan" : "View plans"}</Link>
     </div>

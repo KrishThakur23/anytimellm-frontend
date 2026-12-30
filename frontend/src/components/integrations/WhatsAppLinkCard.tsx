@@ -48,7 +48,7 @@ export default function WhatsAppLinkCard() {
     {(error || link?.diagnostic) && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{error || link?.diagnostic}</p>}
     {!link ? <button type="button" onClick={refresh}>Check WhatsApp connection</button>
       : link.status === "unlinked" ? <>
-          <p className="text-sm text-slate-600">For eligible workspaces, connecting starts a 7-day trial. One trial per verified number. No payment details required.</p>
+          <p className="text-sm text-slate-600">Connect an eligible number to enable AI replies during your trial. Each verified number can be used for one trial.</p>
           <MetaSignup busy={busy} press={press} />
         </>
       : <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">

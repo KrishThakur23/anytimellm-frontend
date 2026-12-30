@@ -27,7 +27,7 @@ export default function StickyMobileCta() {
         href="/register"
         className="w-full h-14 bg-slate-900 text-white rounded-[1rem] shadow-2xl flex items-center justify-center gap-2 font-bold text-[15px] border border-slate-800"
       >
-        Get Started
+        Start for free
         <ArrowRight className="w-4 h-4" />
       </Link>
     </div>

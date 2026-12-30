@@ -251,6 +251,7 @@ async function requestWhatsAppLink(method: string, path = ""): Promise<WhatsAppL
 
 export type PayUState = {
   check_only?: boolean;
+  workspace_locked?: boolean;
   active_until?: string | null;
   can_checkout?: boolean;
   enabled: boolean;
@@ -347,6 +348,10 @@ export const api = {
     const res = await fetch(`${BACKEND_URL}/api/auth/business`, {
       headers: getHeaders(),
     });
+    if (res.status === 402) {
+      window.location.replace("/pricing?trial=ended");
+      throw new Error("Trial expired");
+    }
     if (!res.ok) throw new Error("Failed to fetch business details.");
     return res.json();
   },
@@ -356,6 +361,10 @@ export const api = {
     const res = await fetch(`${BACKEND_URL}/api/businesses/${id}`, {
       headers: getHeaders(),
     });
+    if (res.status === 402) {
+      window.location.replace("/pricing?trial=ended");
+      throw new Error("Trial expired");
+    }
     if (!res.ok) throw new Error("Failed to fetch business details.");
     return res.json();
   },

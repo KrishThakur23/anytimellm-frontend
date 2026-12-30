@@ -130,13 +130,24 @@ export default function PricingPage() {
         </div>
         
         <h1 className="font-display text-4xl md:text-6xl tracking-tight text-slate-900 mt-2 mb-4 max-w-3xl mx-auto leading-tight font-extrabold">
-          Transparent, Business-First Pricing
+          {checkout.workspace_locked ? "Choose a plan to reopen your workspace" : "Transparent, Business-First Pricing"}
         </h1>
         <p className="font-body text-base md:text-lg text-slate-500 italic max-w-xl mx-auto mb-10 leading-relaxed">
-          Start a 7-day trial with an eligible verified WhatsApp number. No payment details required. Renew manually.
+          {checkout.workspace_locked ? "Pay once for a month or a year. Renew manually." : "Try AnytimeLLM free for 15 days. No card required."}
         </p>
 
         {paymentError && <p role="alert" className="mb-5 text-sm text-amber-800">{paymentError} <Link href="/login" className="underline">Sign in</Link> · <Link href="/pricing" className="underline">Check latest payment</Link></p>}
+        {checkout.workspace_locked && (
+          <section className="mx-auto mb-6 max-w-xl rounded-2xl border border-amber-200 bg-amber-50 p-5 text-left" role="status">
+            <h2 className="text-lg font-semibold text-slate-900">Your free trial has ended</h2>
+            <p className="mt-2 text-sm text-slate-700">Your work is saved. {checkout.enabled ? "Choose Starter or Growth below. Your workspace will reopen as soon as PayU confirms payment." : "Ask the workspace owner to choose a plan to restore access."}</p>
+            <button className="mt-3 text-sm underline" onClick={async () => {
+              await api.logout().catch(() => {});
+              localStorage.removeItem("anytimellm-token");
+              window.location.replace("/login");
+            }}>Sign out</button>
+          </section>
+        )}
         <PaymentNotice state={checkout} />
         {checkout.active_until && <p className="mb-6 text-sm text-emerald-800">
           Your paid plan is active until {new Date(checkout.active_until).toLocaleString("en-IN", {dateStyle: "medium", timeStyle: "short"})}. You can renew here when it ends.
@@ -253,9 +264,11 @@ export default function PricingPage() {
                         : "border border-slate-200 hover:border-slate-400 text-slate-700 hover:bg-slate-50"
                     }`}
                   >
-                    Create workspace
+                    Start for free
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
+                ) : checkout.workspace_locked && !checkout.can_checkout ? (
+                  <span className="text-sm text-slate-600">{checkout.payment?.status === "pending" ? "Awaiting payment confirmation" : checkout.payment?.status === "review" ? "Payment under review" : "Owner access required"}</span>
                 ) : checkout.enabled && !checkout.check_only && checkout.can_checkout && !paymentError && !["review", "pending"].includes(checkout.payment?.status ?? "") ? (
                   <Checkout plan={plan.name} monthlyPrice={plan.price} yearly={billingPeriod === "yearly"} state={checkout} />
                 ) : (

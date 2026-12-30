@@ -45,12 +45,12 @@ export default function HeroSectionV2() {
               href="/register"
               className="h-14 px-8 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-body font-semibold text-sm tracking-wide flex items-center justify-center gap-2 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-0.5"
             >
-              Get Started
+              Start for free
               <ArrowRight className="w-4 h-4" />
             </Link>
             <div className="flex flex-col justify-center text-sm text-slate-500 font-body font-medium">
-              <span>Set up your workspace</span>
-              <span>in three minutes.</span>
+              <span>15 days free.</span>
+              <span>No card required.</span>
             </div>
           </div>
 

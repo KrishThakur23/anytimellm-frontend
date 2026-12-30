@@ -125,7 +125,7 @@ export default function PricingSectionV2() {
               href="/register"
               className="w-full h-16 font-body font-semibold text-base bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-xl transition-all flex items-center justify-center"
             >
-              Get Started
+              Start for free
             </Link>
           ) : (
             <Link
@@ -173,7 +173,7 @@ export default function PricingSectionV2() {
               href="/register"
               className="w-full h-16 font-body font-semibold text-base bg-violet-600 hover:bg-violet-500 text-white rounded-xl transition-all shadow-lg shadow-violet-600/25 border border-violet-400 flex items-center justify-center"
             >
-              Get Started
+              Start for free
             </Link>
           ) : (
             <Link

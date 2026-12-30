@@ -195,9 +195,9 @@ export default function RegisterPage() {
         >
           <div>
             <span className="text-[10px] tracking-[0.2em] text-violet-600 uppercase font-bold">PHASE 01</span>
-            <h1 className="text-2xl tracking-tight text-slate-900 font-extrabold mt-1 mb-3">Create Workspace</h1>
+            <h1 className="text-2xl tracking-tight text-slate-900 font-extrabold mt-1 mb-3">Start for free</h1>
             <p className="text-sm font-medium text-slate-500 mb-6 leading-relaxed">
-              Set up your AI assistant and secure workspace for your brand. Type details to spin up metadata and vector namespace.
+              Your 15-day trial starts when you sign up. No card required. Choose a plan after the trial to keep using your workspace.
             </p>
           </div>
 
@@ -281,7 +281,7 @@ export default function RegisterPage() {
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin shrink-0" />
               ) : (
-                "Create Workspace"
+                "Start for free"
               )}
             </button>
           </form>
@@ -353,7 +353,7 @@ export default function RegisterPage() {
                 {registeringGoogle ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  "Create Workspace"
+                  "Start for free"
                 )}
               </button>
             </div>

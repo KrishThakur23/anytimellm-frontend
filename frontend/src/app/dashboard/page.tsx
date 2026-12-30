@@ -95,14 +95,23 @@ export default function Dashboard() {
       window.addEventListener("storage", checkSession);
       window.addEventListener("pageshow", checkSession);
       api.getMe()
-        .then(() => api.getMyBusiness())
+        .then(async user => {
+          const plan = await api.getSubscription(user.business_id);
+          if (changed()) return;
+          if (plan.workspace_locked) {
+            window.location.replace("/pricing?trial=ended");
+            return;
+          }
+          setSubscription(plan);
+          return api.getMyBusiness();
+        })
         .then(biz => {
           if (biz && !changed()) {
             setActiveBusiness(biz);
           }
         })
         .catch(err => {
-          if (changed()) return;
+          if (changed() || err?.message === "Trial expired") return;
           console.error("Failed to load saved session:", err);
           localStorage.removeItem("anytimellm-active-business-id");
           localStorage.removeItem("anytimellm-token");
@@ -271,17 +280,22 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
-    if (!activeBusiness || tab !== "overview") return;
+    if (!activeBusiness) return;
     let cancelled = false;
     const refresh = () => {
       api.getSubscription(activeBusiness.id).then(data => {
-        if (!cancelled) setSubscription(data);
+        if (cancelled) return;
+        if (data.workspace_locked) window.location.replace("/pricing?trial=ended");
+        else setSubscription(data);
       }).catch(() => {});
     };
     refresh();
+    window.addEventListener("focus", refresh);
     const timer = window.setInterval(refresh, 60000);
-    return () => { cancelled = true; window.clearInterval(timer); };
-  }, [activeBusiness, tab]);
+    const end = subscription?.status === "trialing" && subscription.subscription_end_date;
+    const deadline = end ? window.setTimeout(refresh, Math.max(1000, Date.parse(end) - Date.now() + 500)) : undefined;
+    return () => { cancelled = true; window.clearInterval(timer); window.clearTimeout(deadline); window.removeEventListener("focus", refresh); };
+  }, [activeBusiness, subscription?.status, subscription?.subscription_end_date]);
 
   const fetchBusinessData = async () => {
     if (!activeBusiness) return;
