@@ -125,10 +125,12 @@ export default function MetaSignup({ busy, press }: {
   }, []);
   if (failed) return <p role="alert">Meta signup could not load. Check your browser settings and reload.</p>;
   if (!config) return <p>Loading WhatsApp settings…</p>;
+  if (!config.enabled && config.staging) return <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">WhatsApp testing is restricted to a designated staging workspace and test number. No connection is available here.</p>;
   if (!config.enabled) return <p>Ask the workspace owner to check Meta signup settings.</p>;
   return (
     <section className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 space-y-3">
       <Script src="https://connect.facebook.net/en_US/sdk.js" onError={() => setFailed(true)} onReady={() => (window as FacebookWindow).fbAsyncInit?.()} />
+      {config.staging && <p role="alert" className="rounded-lg bg-amber-100 p-3 text-sm text-amber-950">Staging uses real WhatsApp messaging. Select only the designated test account and number. Never select a production account.</p>}
       <h3 className="font-bold text-slate-900">Keep using WhatsApp Business on your phone</h3>
       <p className="text-sm text-slate-700">Choose your business portfolio and existing WhatsApp Business number in Meta, then confirm on your phone. Once connected, new direct messages can be saved and answered automatically, including messages from friends and family. Past chats are not imported.</p>
       <button type="button" disabled={busy || !ready}

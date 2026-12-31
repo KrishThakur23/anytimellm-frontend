@@ -60,8 +60,8 @@ export interface Order {
   notification_error?: string | null; // set when a status change was saved but the customer couldn't be told
 }
 
-export type MetaConfig = { enabled: false } | {
-  enabled: true; appId: string; configId: string; version: string; signupVersion: "v4" | "v5";
+export type MetaConfig = { enabled: false; staging?: boolean } | {
+  enabled: true; staging?: boolean; appId: string; configId: string; version: string; signupVersion: "v4" | "v5";
 };
 
 export interface WhatsAppLink {
