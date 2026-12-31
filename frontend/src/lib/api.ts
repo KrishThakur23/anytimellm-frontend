@@ -642,3 +642,52 @@ export const api = {
     });
   },
 };
+export type CustomerRow = {
+  id: string;
+  name: string | null;
+  phone: string | null;
+  orders: number;
+  allowed: boolean | null;
+  recorded: string | null;
+  source: string | null;
+  interest: string | null;
+  stage: string | null;
+};
+export type CampaignDraft = {
+  name: string;
+  message: string;
+  interest: string;
+  segment: string;
+  automatic: boolean;
+  enabled: boolean;
+};
+export type SavedCampaign = CampaignDraft & { id: string };
+export const customers = {
+  overview: () =>
+    request<{
+      total: number;
+      buyers: number;
+      open: number;
+      subscribers: number;
+    }>("GET", "/api/customers/overview"),
+  list: (filters: Record<string, string>) =>
+    request<{ items: CustomerRow[]; total: number; manage: boolean }>(
+      "GET",
+      "/api/customers?" + new URLSearchParams(filters),
+    ),
+  unsubscribe: (id: string) =>
+    request("POST", "/api/customers/" + id + "/unsubscribe"),
+  campaigns: () => request<SavedCampaign[]>("GET", "/api/customers/campaigns"),
+  save: (draft: CampaignDraft, id?: string) =>
+    request<SavedCampaign>(
+      id ? "PUT" : "POST",
+      "/api/customers/campaigns" + (id ? "/" + id : ""),
+      draft,
+    ),
+  remove: (id: string) => request("DELETE", "/api/customers/campaigns/" + id),
+  audience: (segment: string, interest: string) =>
+    request<{ matched: number; eligible: number; sample: string[] }>(
+      "GET",
+      "/api/customers/audience?" + new URLSearchParams({ segment, interest }),
+    ),
+};

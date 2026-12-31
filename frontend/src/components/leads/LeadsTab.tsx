@@ -105,7 +105,7 @@ export default function LeadsTab() {
   return (
     <div className="space-y-5 text-left">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold">Leads</h1>
+        <h2 className="font-display text-xl font-bold">Lead pipeline</h2>
         <button
           className={quietButton}
           onClick={() => setRevision((v) => v + 1)}

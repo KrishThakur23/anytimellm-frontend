@@ -15,7 +15,7 @@ import {
   X,
   LineChart,
   CalendarDays,
-  Gem
+  Users
 } from "lucide-react";
 import type { Business } from "@/lib/api";
 
@@ -34,7 +34,7 @@ const navItems: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: "overview", label: "Mission Control", icon: LayoutDashboard },
   { id: "orders", label: "Orders", icon: CheckCircle },
   { id: "calendar", label: "Calendar", icon: CalendarDays },
-  { id: "leads", label: "Leads", icon: Gem },
+  { id: "leads", label: "Customers", icon: Users },
   { id: "chats", label: "Live Chats", icon: MessageSquare },
   { id: "catalog", label: "Product Catalog", icon: ShoppingBag },
   { id: "analytics", label: "Analytics", icon: LineChart },

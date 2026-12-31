@@ -17,7 +17,7 @@ import PlaygroundTab from "@/components/playground/PlaygroundTab";
 import IntegrationsTab from "@/components/integrations/IntegrationsTab";
 import OrdersTab from "@/components/orders/OrdersTab";
 import CalendarTab from "@/components/calendar/CalendarTab";
-import LeadsTab from "@/components/leads/LeadsTab";
+import CustomersTab from "@/components/leads/CustomersTab";
 import ChatsTab from "@/components/chats/ChatsTab";
 import AnalyticsTab from "@/components/analytics/AnalyticsTab";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
@@ -707,7 +707,7 @@ export default function Dashboard() {
           />
         )}
         {tab === "calendar" && <CalendarTab businessId={activeBusiness.id} />}
-        {tab === "leads" && <LeadsTab />}
+        {tab === "leads" && <CustomersTab />}
         {tab === "chats" && activeBusiness && (
           <ChatsTab
             businessId={activeBusiness.id}
