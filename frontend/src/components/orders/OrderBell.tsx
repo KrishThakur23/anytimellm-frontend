@@ -47,6 +47,12 @@ export default function OrderBell({business, setCount, showOrders, update, updat
   const unread = rows.filter(r => !seen.includes(token(r))).length;
 
   useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener("open-order-alerts", show);
+    return () => window.removeEventListener("open-order-alerts", show);
+  }, []);
+
+  useEffect(() => {
     let active = true, sequence = 0;
     let previous: string[] | undefined;
     const target = new URLSearchParams(location.search).get("review");

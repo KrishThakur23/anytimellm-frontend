@@ -55,6 +55,7 @@ export default function Dashboard() {
   const [chatsTotal, setChatsTotal] = useState(0);
   const [loadingChats, setLoadingChats] = useState(false);
   
+  const [account, setAccount] = useState<{role:string; email:string} | null>(null);
   const [subscription, setSubscription] = useState<any>(null);
   const [stats, setStats] = useState<any>(null);
   
@@ -102,6 +103,7 @@ export default function Dashboard() {
             window.location.replace("/pricing?trial=ended");
             return;
           }
+          setAccount(user);
           setSubscription(plan);
           return api.getMyBusiness();
         })
@@ -710,6 +712,9 @@ export default function Dashboard() {
         )}
         {tab === "integrations" && (
           <IntegrationsTab
+            key={activeBusiness.id}
+            account={account}
+            subscription={subscription}
             activeBusiness={activeBusiness}
             onUpdateBusiness={(biz) => setActiveBusiness(biz)}
           />

@@ -87,6 +87,12 @@ export default function DashboardShell({
         </header>
         {trialEnd && <TrialCountdown key={activeBusiness.id + trialEnd} workspace={activeBusiness.id} end={trialEnd} />}
 
+        {activeBusiness.api_settings?.ai_enabled === false && (
+          <button onClick={() => onTabChange("integrations")} className="bg-amber-50 py-2 text-sm font-medium text-amber-900">
+            WhatsApp auto-replies paused · Manage in Settings
+          </button>
+        )}
+
         {/* Scrollable Center Content */}
         <div className={workspace ? "min-h-0 flex flex-1 flex-col" : "min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-3 sm:p-5 relative custom-scrollbar"} data-lenis-prevent>
           <ErrorBanner message={error} onDismiss={onDismissError} />

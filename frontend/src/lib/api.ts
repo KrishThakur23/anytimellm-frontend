@@ -587,15 +587,8 @@ export const api = {
     return res.json();
   },
 
-  async updateBusinessSettings(businessId: string, settings: Record<string, any>): Promise<Business> {
-    const res = await fetch(`${BACKEND_URL}/api/businesses/${businessId}/settings`, {
-      method: "PATCH",
-      headers: getHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify(settings),
-    });
-    if (!res.ok) throw new Error("Failed to update business settings.");
-    return res.json();
-  },
+  updateBusinessSettings: (businessId: string, settings: Record<string, unknown>) =>
+    request<Business>("PATCH", `/api/businesses/${businessId}/settings`, settings),
 
   getMetaConfig: () => request<MetaConfig>("GET", "/api/integrations/whatsapp/meta/config"),
   finishMetaSignup: (code: string, waba_id: string, phone_number_id: string) =>
