@@ -1,5 +1,7 @@
 "use client";
 
+import OrderValues from "@/components/orders/OrderValues";
+
 import { motion } from "framer-motion";
 import React from "react";
 import { Loader2, RefreshCw, ShoppingBag, CalendarDays, Check, Clock, TrendingUp, Sparkles } from "lucide-react";
@@ -52,10 +54,15 @@ export default function OrdersTab({
     return order.details.items.reduce((sum, item) => sum + (item.quantity * (item.price || 0)), 0);
   };
 
-  const totalRevenue = orders
-    .filter(o => ["confirmed","preparing","ready","completed"].includes(o.status))
-    .filter(o => !o.details?.items?.some(i => i.currency && i.currency !== "₹"))
-    .reduce((sum, o) => sum + calculateTotal(o), 0);
+  const values: Record<string, number> = {};
+  for (const order of orders) {
+    if (!["confirmed", "preparing", "ready", "completed"].includes(order.status)) continue;
+    for (const item of order.details?.items ?? []) {
+      if (item.price == null) continue;
+      const currency = item.currency || "₹";
+      values[currency] = (values[currency] ?? 0) + item.price * item.quantity;
+    }
+  }
 
   return (
     <div className="space-y-6 text-left pb-12">
@@ -101,13 +108,13 @@ export default function OrdersTab({
         <div className="p-5 rounded-xl bg-white border border-emerald-200 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
           <div className="absolute -right-4 -top-4 w-16 h-16 bg-emerald-50 rounded-full opacity-50 pointer-events-none"></div>
           <div className="flex items-center justify-between relative z-10">
-            <div className="text-xs font-bold uppercase tracking-wider text-emerald-700">Accepted (INR)</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-emerald-700">Confirmed value</div>
             <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center">
               <TrendingUp className="w-4 h-4 text-emerald-600" />
             </div>
           </div>
           <div className="text-3xl font-bold text-emerald-700 relative z-10">
-            ₹{totalRevenue.toLocaleString()}
+            <OrderValues values={values} />
           </div>
         </div>
 

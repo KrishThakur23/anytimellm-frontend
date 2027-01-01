@@ -158,6 +158,25 @@ export default function Dashboard() {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatMessages]);
 
+  useEffect(() => {
+    if (!activeBusiness || tab !== "overview" || activeBusiness.onboarding_status !== "completed") return;
+    let active = true;
+    const refresh = () => {
+      if (document.hidden) return;
+      api.getDashboardStats(activeBusiness.id).then(next => {
+        if (active) setStats(next);
+      }).catch(() => {});
+    };
+    refresh();
+    window.addEventListener("orders-changed", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      active = false;
+      window.removeEventListener("orders-changed", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [activeBusiness, tab]);
+
   // Background polling for orders & Real-time Server-Sent Events (SSE) for chats
   useEffect(() => {
     if (!activeBusiness) return;
@@ -300,12 +319,11 @@ export default function Dashboard() {
   const fetchBusinessData = async () => {
     if (!activeBusiness) return;
     try {
-      const [docsData, catalogData, ordersData, chatsData, statsData] = await Promise.all([
+      const [docsData, catalogData, ordersData, chatsData] = await Promise.all([
         api.getDocuments(activeBusiness.id, documentsPage, 10),
         api.getCatalog(activeBusiness.id, catalogPage, 10),
         api.getOrders(activeBusiness.id, ordersPage, 10),
-        api.getChats(activeBusiness.id, chatsPage, 10),
-        api.getDashboardStats(activeBusiness.id).catch(() => null)
+        api.getChats(activeBusiness.id, chatsPage, 10)
       ]);
       setDocuments(docsData.items);
       setDocumentsPage(docsData.page);
@@ -323,7 +341,6 @@ export default function Dashboard() {
       setChatsPage(chatsData.page);
       setChatsTotal(chatsData.total);
       
-      setStats(statsData);
     } catch (err: any) {
       console.error(err);
       setError("Failed to fetch business data. Check if backend server is running.");

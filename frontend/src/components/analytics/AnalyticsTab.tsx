@@ -1,7 +1,9 @@
 "use client";
 
+import OrderValues, { money } from "@/components/orders/OrderValues";
+
 import React, { useEffect, useState } from "react";
-import { LineChart, TrendingUp, Bot, ShoppingBag, IndianRupee, Activity } from "lucide-react";
+import { LineChart, TrendingUp, Bot, ShoppingBag, Wallet, Activity } from "lucide-react";
 import { api } from "@/lib/api";
 
 export default function AnalyticsTab({ businessId }: { businessId: string }) {
@@ -46,11 +48,11 @@ export default function AnalyticsTab({ businessId }: { businessId: string }) {
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Confirmed order value</p>
               <h3 className="text-3xl font-display font-bold text-slate-900">
-                ₹{stats.revenue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                <OrderValues values={stats.orderValues ?? {"₹": stats.revenue}} />
               </h3>
             </div>
             <div className="w-9 h-9 shrink-0 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100">
-              <IndianRupee className="w-5 h-5" />
+              <Wallet className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-4 flex items-center text-xs font-medium text-emerald-600 bg-emerald-50 self-start max-w-full [overflow-wrap:anywhere] px-2 py-1 rounded-md">
@@ -132,7 +134,7 @@ export default function AnalyticsTab({ businessId }: { businessId: string }) {
                         {item.quantity}
                       </td>
                       <td className="py-3 px-5 text-right text-emerald-600 text-sm font-bold">
-                        ₹{item.revenue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        {money(item.currency ?? "₹", item.revenue)}
                       </td>
                     </tr>
                   ))}

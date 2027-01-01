@@ -1,5 +1,7 @@
 "use client";
 
+import OrderValues from "@/components/orders/OrderValues";
+
 import React from "react";
 import SubscriptionNotice, { type Subscription } from "./SubscriptionNotice";
 import { motion } from "framer-motion";
@@ -31,6 +33,7 @@ interface OverviewTabProps {
     failed_responses: number;
     followups_due: number;
     revenue_today: number;
+    order_values_today?: Record<string, number>;
     orders_count: number;
     chats_count: number;
     ai_resolution_rate: number | null;
@@ -133,9 +136,9 @@ export default function OverviewTab({
                   <TrendingUp className="w-6 h-6 text-emerald-600" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-500">Revenue Generated</p>
+                  <p className="text-sm font-semibold text-slate-500">Confirmed order value today</p>
                   <p className="font-display text-2xl font-bold text-slate-900 mt-1">
-                    ₹{(stats?.revenue_today ?? 0).toLocaleString("en-IN")}
+                    <OrderValues values={stats?.order_values_today ?? (stats ? {"₹": stats.revenue_today} : {})} />
                   </p>
                 </div>
               </div>

@@ -445,6 +445,7 @@ export const api = {
     failed_responses: number;
     followups_due: number;
     revenue_today: number;
+    order_values_today?: Record<string, number>;
     orders_count: number;
     chats_count: number;
     ai_resolution_rate: number | null;
@@ -519,8 +520,9 @@ export const api = {
 
   getAnalytics(businessId: string) {
     return request<{
+      orderValues?: Record<string, number>;
       revenue: number; orderCount: number; totalChats: number; paused: number;
-      topItems: {name: string; revenue: number; quantity: number}[];
+      topItems: {name: string; currency?: string; revenue: number; quantity: number}[];
     }>("GET", `/api/businesses/${businessId}/analytics`);
   },
 
