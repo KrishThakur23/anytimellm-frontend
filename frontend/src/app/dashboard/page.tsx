@@ -440,6 +440,7 @@ export default function Dashboard() {
 
     try {
       const doc = await api.uploadFile(activeBusiness.id, file);
+      await fetchCatalogPage(1);
       setDocuments(prev => prev.map(d => d.id === "temp-id" ? doc : d));
     } catch (err: any) {
       setError(err.message || "Failed to upload file.");

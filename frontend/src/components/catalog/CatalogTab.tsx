@@ -259,7 +259,7 @@ export default function CatalogTab({
                           </div>
                           <div className="flex items-center justify-between sm:justify-end gap-8 mt-4 sm:mt-0">
                             <div className="flex flex-col sm:text-right font-mono">
-                              <span className="text-sm font-bold text-slate-850">₹ {item.price?.toFixed(2)}</span>
+                              <span className="text-sm font-bold text-slate-850">{item.price == null ? "Ask for price" : String(item.attributes?.currency || "₹") + " " + item.price.toFixed(2)}</span>
                               <span className="text-[8px] text-slate-400 uppercase tracking-wider mt-0.5 font-bold">price</span>
                             </div>
                             <div className="w-8 flex justify-end" title={agentAccessActive ? "AI Assistant Enabled" : "AI Assistant Disabled"}>

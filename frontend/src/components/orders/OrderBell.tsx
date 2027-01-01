@@ -9,7 +9,7 @@ const token = (row: AlertRow) => row.id + "-" + row.stage;
 function summary(row: AlertRow) {
   const items = row.items.map(i => i.quantity + " × " + [i.name,i.size,i.color,i.date,i.time_slot].filter(Boolean).join(" ")).join(", ");
   const value = row.items.length && row.items.every(i => i.price != null)
-    ? "₹" + row.items.reduce((sum,i) => sum + i.quantity * (i.price ?? 0),0).toLocaleString("en-IN")
+    ? (row.items[0]?.currency || "₹") + row.items.reduce((sum,i) => sum + i.quantity * (i.price ?? 0),0).toLocaleString("en-IN")
     : "Quote needed";
   return [row.name, items, value].filter(Boolean).join(" · ");
 }

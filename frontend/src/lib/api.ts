@@ -49,7 +49,7 @@ export interface Order {
     items: {
       name: string;
       quantity: number;
-      size?: string; color?: string; date?: string; time_slot?: string;
+      currency?: string; size?: string; color?: string; date?: string; time_slot?: string;
       price?: number;
     }[];
   };
