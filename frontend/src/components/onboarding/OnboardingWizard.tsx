@@ -23,6 +23,8 @@ const industries = [
   "Salon",
   "Grocery",
   "Clothing",
+  "Jewellery",
+  "Real estate",
   "General (others)",
 ];
 const field =

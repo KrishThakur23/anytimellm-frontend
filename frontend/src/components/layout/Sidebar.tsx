@@ -23,6 +23,7 @@ type Tab = "overview" | "ingest" | "catalog" | "playground" | "integrations" | "
 
 interface SidebarProps {
   activeBusiness: Business;
+  pending: number;
   tab: Tab;
   onTabChange: (tab: Tab) => void;
   onLogout: () => void;
@@ -45,7 +46,7 @@ const navItems: { id: Tab; label: string; icon: React.ElementType }[] = [
 
 export default function Sidebar({
   activeBusiness,
-  tab,
+  tab, pending,
   onTabChange,
   onLogout,
 }: SidebarProps) {
@@ -91,6 +92,7 @@ export default function Sidebar({
               >
                 <Icon className={`w-4 h-4 ${isActive ? "text-slate-900" : "text-slate-400 group-hover:text-slate-600"}`} />
                 {item.label}
+                {item.id === "orders" && pending > 0 && <span className="ml-auto rounded-full bg-amber-100 px-2 text-xs font-bold text-amber-900">{pending}</span>}
               </button>
             );
           })}

@@ -1,16 +1,28 @@
 "use client";
 
-import React, { useState } from "react";
-import { Loader2, RefreshCw, ShoppingBag, MoreHorizontal, CalendarDays, Check, X, Clock, AlertCircle, TrendingUp, Sparkles } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+import React from "react";
+import { Loader2, RefreshCw, ShoppingBag, CalendarDays, Check, Clock, TrendingUp, Sparkles } from "lucide-react";
+
 import type { Order } from "@/lib/api";
 import { displayPhone } from "@/lib/contact";
+
+type Status = Order["status"];
+const nextSteps: Record<Status, Status[]> = {
+  pending: ["confirmed", "rejected", "cancelled"], confirmed: ["preparing","cancelled"],
+  preparing: ["ready","cancelled"], ready: ["completed","cancelled"],
+  cancelled: [], completed: [], rejected: [],
+};
+const labels: Record<Status,string> = {
+  confirmed: "Confirm", preparing: "Start preparing", ready: "Mark ready", completed: "Complete",
+  rejected: "Reject", cancelled: "Cancel", pending: "Mark pending",
+};
 
 interface OrdersTabProps {
   orders: Order[];
   loading: boolean;
   onRefresh: () => void;
-  onUpdateStatus: (orderId: string, status: 'pending' | 'confirmed' | 'cancelled') => void;
+  onUpdateStatus: (orderId: string, status: Order["status"]) => void;
   updatingOrderId: string | null;
   page: number;
   total: number;
@@ -29,17 +41,11 @@ export default function OrdersTab({
   limit,
   onPageChange,
 }: OrdersTabProps) {
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-
   // Compute stats
   const totalCount = orders.length;
   const pendingCount = orders.filter(o => o.status === "pending").length;
-  const confirmedCount = orders.filter(o => o.status === "confirmed").length;
-  const cancelledCount = orders.filter(o => o.status === "cancelled").length;
+  const confirmedCount = orders.filter(o => o.status === "completed").length;
 
-  const toggleMenu = (id: string) => {
-    setOpenMenuId(openMenuId === id ? null : id);
-  };
 
   const calculateTotal = (order: Order) => {
     if (!order.details?.items) return 0;
@@ -47,7 +53,7 @@ export default function OrdersTab({
   };
 
   const totalRevenue = orders
-    .filter(o => o.status !== "cancelled")
+    .filter(o => ["confirmed","preparing","ready","completed"].includes(o.status))
     .reduce((sum, o) => sum + calculateTotal(o), 0);
 
   return (
@@ -59,7 +65,7 @@ export default function OrdersTab({
             Orders
           </h1>
           <p className="font-body text-sm text-slate-500 mt-1 max-w-2xl">
-            Manage your AI-generated sales and track revenue in real-time.
+            Review requests and update customers on WhatsApp. Totals cover this page.
           </p>
         </div>
 
@@ -79,10 +85,10 @@ export default function OrdersTab({
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {/* Total Orders Card */}
+        {/* Orders on page Card */}
         <div className="p-5 rounded-xl bg-white border border-slate-200 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Total Orders</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Orders on page</div>
             <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
               <ShoppingBag className="w-4 h-4 text-slate-600" />
             </div>
@@ -94,7 +100,7 @@ export default function OrdersTab({
         <div className="p-5 rounded-xl bg-white border border-emerald-200 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
           <div className="absolute -right-4 -top-4 w-16 h-16 bg-emerald-50 rounded-full opacity-50 pointer-events-none"></div>
           <div className="flex items-center justify-between relative z-10">
-            <div className="text-xs font-bold uppercase tracking-wider text-emerald-700">Net Revenue</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-emerald-700">Accepted value</div>
             <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center">
               <TrendingUp className="w-4 h-4 text-emerald-600" />
             </div>
@@ -118,7 +124,7 @@ export default function OrdersTab({
         {/* Confirmed Card */}
         <div className="p-5 rounded-xl bg-white border border-slate-200 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Fulfilled</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Completed</div>
             <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
               <Check className="w-4 h-4 text-slate-600" />
             </div>
@@ -154,11 +160,13 @@ export default function OrdersTab({
               <tbody className="divide-y divide-slate-100">
                 {orders.map((order) => {
                   const isUpdating = updatingOrderId === order.id;
-                  const isMenuOpen = openMenuId === order.id;
+                  const steps: Status[] = order.booked_for
+                    ? (["pending","confirmed","cancelled"] as Status[]).filter(v => v !== order.status)
+                    : nextSteps[order.status] ?? [];
                   const orderTotal = calculateTotal(order);
 
                   return (
-                    <motion.tr 
+                    <motion.tr
                       key={order.id}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
@@ -194,8 +202,8 @@ export default function OrdersTab({
 
                       {/* Items */}
                       <td className="px-6 py-4">
-                        <div className="text-sm text-slate-700 max-w-[250px] truncate">
-                          {order.details?.items?.map(i => `${i.quantity}x ${i.name}`).join(", ") || "No items"}
+                        <div className="text-sm text-slate-700 min-w-[160px] max-w-[250px] break-words">
+                          {order.details?.items?.map(i => `${i.quantity}× ${[i.name,i.size,i.color,i.date,i.time_slot].filter(Boolean).join(" ")}`).join(", ") || "No items"}
                         </div>
                         {order.booked_for && (
                           <div className="text-xs text-slate-600 font-medium flex items-center gap-1.5 mt-1">
@@ -212,20 +220,20 @@ export default function OrdersTab({
                       {/* Total */}
                       <td className="px-6 py-4 whitespace-nowrap text-right">
                         <span className="text-sm font-semibold text-slate-900">
-                          ₹{orderTotal > 0 ? orderTotal.toLocaleString() : "0"}
+                          {order.details?.items?.some(i => i.price == null) ? "Quote needed" : "₹" + orderTotal.toLocaleString("en-IN")}
                         </span>
                       </td>
 
                       {/* Status */}
                       <td className="px-6 py-4 whitespace-nowrap text-center">
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${
-                          order.status === 'confirmed' ? 'bg-emerald-50 text-emerald-700' :
-                          order.status === 'cancelled' ? 'bg-red-50 text-red-700' :
+                          ['confirmed','completed'].includes(order.status) ? 'bg-emerald-50 text-emerald-700' :
+                          ['cancelled','rejected'].includes(order.status) ? 'bg-red-50 text-red-700' :
                           'bg-amber-50 text-amber-700'
                         }`}>
                           <span className={`w-1.5 h-1.5 rounded-full ${
-                            order.status === 'confirmed' ? 'bg-emerald-500' :
-                            order.status === 'cancelled' ? 'bg-red-500' :
+                            ['confirmed','completed'].includes(order.status) ? 'bg-emerald-500' :
+                            ['cancelled','rejected'].includes(order.status) ? 'bg-red-500' :
                             'bg-amber-500'
                           }`} />
                           {order.status}
@@ -234,74 +242,19 @@ export default function OrdersTab({
 
                       {/* Actions */}
                       <td className="px-6 py-4 whitespace-nowrap text-right relative">
-                        {isUpdating ? (
-                          <Loader2 className="w-4 h-4 animate-spin text-slate-400 inline-block" />
-                        ) : (
-                          <div className="relative inline-block text-left">
-                            <button
-                              onClick={() => toggleMenu(order.id)}
-                              className="p-1.5 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-200 transition-colors"
-                            >
-                              <MoreHorizontal className="w-5 h-5" />
-                            </button>
-
-                            <AnimatePresence>
-                              {isMenuOpen && (
-                                <>
-                                  <div 
-                                    className="fixed inset-0 z-40"
-                                    onClick={() => setOpenMenuId(null)}
-                                  />
-                                  <motion.div
-                                    initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                                    exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                                    className="absolute right-8 top-0 mt-2 w-48 rounded-xl shadow-lg bg-white border border-slate-200 z-50 overflow-hidden"
-                                  >
-                                    <div className="py-1">
-                                      {order.status !== "confirmed" && (
-                                        <button
-                                          onClick={() => {
-                                            onUpdateStatus(order.id, "confirmed");
-                                            setOpenMenuId(null);
-                                          }}
-                                          className="flex items-center gap-2 w-full text-left px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"
-                                        >
-                                          <Check className="w-4 h-4" />
-                                          Mark Confirmed
-                                        </button>
-                                      )}
-                                      {order.status !== "cancelled" && (
-                                        <button
-                                          onClick={() => {
-                                            onUpdateStatus(order.id, "cancelled");
-                                            setOpenMenuId(null);
-                                          }}
-                                          className="flex items-center gap-2 w-full text-left px-4 py-2 text-sm font-medium text-slate-700 hover:bg-red-50 hover:text-red-700"
-                                        >
-                                          <X className="w-4 h-4" />
-                                          Mark Cancelled
-                                        </button>
-                                      )}
-                                      {(order.status === "confirmed" || order.status === "cancelled") && (
-                                        <button
-                                          onClick={() => {
-                                            onUpdateStatus(order.id, "pending");
-                                            setOpenMenuId(null);
-                                          }}
-                                          className="flex items-center gap-2 w-full text-left px-4 py-2 text-sm font-medium text-slate-700 hover:bg-amber-50 hover:text-amber-700"
-                                        >
-                                          <AlertCircle className="w-4 h-4" />
-                                          Mark Pending
-                                        </button>
-                                      )}
-                                    </div>
-                                  </motion.div>
-                                </>
-                              )}
-                            </AnimatePresence>
-                          </div>
-                        )}
+                        {isUpdating ? <Loader2 className="inline-block size-4 animate-spin" /> :
+                          <div className="flex justify-end gap-2">
+                            {steps.map(step => {
+                              const destructive = step === "cancelled" || step === "rejected";
+                              return <button key={step} onClick={() => {
+                                if (!destructive || window.confirm(labels[step]+" order #"+order.id.slice(0,6)+" and notify the customer?"))
+                                  onUpdateStatus(order.id, step);
+                              }} className={"rounded-lg px-3 py-2 text-xs font-semibold " + (destructive
+                                ? "text-red-700 hover:bg-red-50" : "bg-emerald-700 text-white hover:bg-emerald-800")}>
+                                {labels[step]}
+                              </button>
+                            })}
+                          </div>}
                       </td>
                     </motion.tr>
                   );

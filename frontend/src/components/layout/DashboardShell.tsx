@@ -5,12 +5,16 @@ import Sidebar from "./Sidebar";
 import TrialCountdown from "./TrialCountdown";
 import ErrorBanner from "../ui/ErrorBanner";
 import UniversalSearch from "./UniversalSearch";
-import { Bell, UserCircle2, ChevronDown } from "lucide-react";
+import OrderBell from "../orders/OrderBell";
+import type { Order } from "@/lib/api";
+import { UserCircle2, ChevronDown } from "lucide-react";
 import type { Business } from "@/lib/api";
 
 type Tab = "overview" | "ingest" | "catalog" | "playground" | "integrations" | "orders" | "calendar" | "leads" | "chats" | "analytics";
 
 interface DashboardShellProps {
+  onOrderStatus: (id:string, status:Order["status"])=>Promise<void>;
+  updating: string | null;
   activeBusiness: Business;
   trialEnd?: string;
   tab: Tab;
@@ -24,7 +28,7 @@ interface DashboardShellProps {
 }
 
 export default function DashboardShell({
-  activeBusiness,
+  activeBusiness, onOrderStatus, updating,
   trialEnd,
   tab,
   onTabChange,
@@ -36,15 +40,23 @@ export default function DashboardShell({
   children,
 }: DashboardShellProps) {
 
+  const [pending,setPending] = React.useState(0);
   const workspace = tab === "chats" || tab === "playground";
   return (
     <div data-dashboard-shell className="fixed inset-0 h-dvh overflow-hidden flex bg-[#F8FAFC] text-slate-900 relative">
       {/* 1. Left Sidebar Navigation */}
+      <OrderBell key={activeBusiness.id} business={activeBusiness.id} setCount={setPending}
+        showOrders={() => onTabChange("orders")} update={onOrderStatus} updating={updating} />
       <Sidebar
+        pending={pending}
         activeBusiness={activeBusiness}
         tab={tab}
         onTabChange={onTabChange}
-        onLogout={onLogout}
+        onLogout={() => {
+          if ("serviceWorker" in navigator) void navigator.serviceWorker.getRegistration()
+            .then(reg => reg?.pushManager?.getSubscription()).then(sub => sub?.unsubscribe()).catch(() => {});
+          onLogout();
+        }}
         theme={theme}
         toggleTheme={toggleTheme}
       />
@@ -58,11 +70,6 @@ export default function DashboardShell({
           </div>
           
           <div className="flex items-center gap-4">
-            <button className="p-2 text-slate-400 hover:text-slate-600 transition-colors relative">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
-            </button>
-            
             <div className="h-6 w-px bg-slate-200 mx-2 hidden sm:block"></div>
             
             <button className="flex items-center gap-2 hover:bg-slate-50 p-1.5 rounded-md transition-colors hidden sm:flex">

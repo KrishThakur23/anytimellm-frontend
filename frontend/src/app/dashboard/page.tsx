@@ -344,12 +344,13 @@ export default function Dashboard() {
     }
   };
 
-  const handleUpdateOrderStatus = async (orderId: string, status: 'pending' | 'confirmed' | 'cancelled') => {
+  const handleUpdateOrderStatus = async (orderId: string, status: Order["status"]) => {
     if (!activeBusiness) return;
     setUpdatingOrderId(orderId);
     setError(null);
     try {
       const updated = await api.updateOrderStatus(activeBusiness.id, orderId, status);
+      window.dispatchEvent(new Event("orders-changed"));
       if (updated.notification_error) {
         setError(`Order ${status}, but the customer wasn't told on WhatsApp. ${updated.notification_error}`);
       }
@@ -601,6 +602,8 @@ export default function Dashboard() {
   // Once tenant is active, render modular shell & feature tabs
   return (
     <DashboardShell
+      onOrderStatus={handleUpdateOrderStatus}
+      updating={updatingOrderId}
       trialEnd={subscription?.status === "trialing" ? subscription.subscription_end_date : undefined}
       activeBusiness={activeBusiness}
       tab={tab}

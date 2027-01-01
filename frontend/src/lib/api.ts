@@ -49,10 +49,11 @@ export interface Order {
     items: {
       name: string;
       quantity: number;
+      size?: string; color?: string; date?: string; time_slot?: string;
       price?: number;
     }[];
   };
-  status: 'pending' | 'confirmed' | 'cancelled';
+  status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled' | 'rejected';
   created_at: string;
   customer_name?: string;
   customer_phone?: string;
@@ -266,7 +267,13 @@ export type PayUState = {
   };
 };
 
+export type AlertRow = { name?: string; id: string; minutes: number; stage: number; items: Order["details"]["items"] };
+export type AlertFeed = {business: string; total: number; rows: AlertRow[]; key: string | null; email: boolean};
+
 export const api = {
+  orderAlerts: () => request<AlertFeed>("GET", "/api/order-alerts"),
+  subscribeOrders: (subscription: PushSubscription) => request("POST", "/api/order-alerts", subscription.toJSON()),
+  unsubscribeOrders: (endpoint: string) => request("POST", "/api/order-alerts/remove", {endpoint}),
   paymentState(txnid?: string) {
     return request<PayUState>("GET", "/api/billing/payu" + (txnid ? "?txnid=" + encodeURIComponent(txnid) : ""));
   },
