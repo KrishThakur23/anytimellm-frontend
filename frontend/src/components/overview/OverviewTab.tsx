@@ -3,6 +3,8 @@
 import OrderValues from "@/components/orders/OrderValues";
 
 import React from "react";
+import { Opportunities } from "../leads/CustomersTab";
+import type { Opportunity } from "@/lib/api";
 import SubscriptionNotice, { type Subscription } from "./SubscriptionNotice";
 import { motion } from "framer-motion";
 import type { Business, CatalogItem, DocumentInfo, Order } from "@/lib/api";
@@ -18,6 +20,7 @@ import {
 } from "lucide-react";
 
 interface OverviewTabProps {
+  onOpportunity: (action: Opportunity) => void;
   activeBusiness: Business;
   documents: DocumentInfo[];
   catalog: CatalogItem[];
@@ -41,6 +44,7 @@ interface OverviewTabProps {
 }
 
 export default function OverviewTab({
+  onOpportunity,
   activeBusiness,
   catalog,
   orders,
@@ -115,11 +119,13 @@ export default function OverviewTab({
               </div>
               <span className="text-2xl font-bold text-blue-600">{stats?.followups_due ?? 0}</span>
             </div>
-            <span className="font-bold text-slate-900">Follow-ups Due</span>
-            <span className="text-sm text-slate-500 mt-1">Customers waiting for reply</span>
+            <span className="font-bold text-slate-900">Chats to review</span>
+            <span className="text-sm text-slate-500 mt-1">No agent reply in 24 hours</span>
           </button>
         </div>
       </section>
+
+      <Opportunities open={onOpportunity} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* 2. What happened? */}

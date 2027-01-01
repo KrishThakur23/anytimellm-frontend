@@ -31,9 +31,9 @@ const filters = {
   unassigned: "Unassigned",
   ...stages,
 };
-export default function LeadsTab() {
+export default function LeadsTab({ due = false }: { due?: boolean }) {
   const [page, setPage] = useState(1);
-  const [stage, setStage] = useState("open");
+  const [stage, setStage] = useState(due ? "due" : "open");
   const [sort, setSort] = useState("follow_up");
   const [search, setSearch] = useState("");
   const [contacts, setContacts] = useState<LeadContact[]>([]);

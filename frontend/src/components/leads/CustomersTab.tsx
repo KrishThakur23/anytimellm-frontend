@@ -10,7 +10,12 @@ import {
   Plus,
   Zap,
 } from "lucide-react";
-import { customers, type CampaignDraft, type SavedCampaign } from "@/lib/api";
+import {
+  customers,
+  type Opportunity,
+  type CampaignDraft,
+  type SavedCampaign,
+} from "@/lib/api";
 import { card, field, primaryButton, quietButton } from "@/components/ui/forms";
 import Notice from "@/components/ui/Notice";
 import LeadsTab from "./LeadsTab";
@@ -60,8 +65,141 @@ function useData<T>(load: () => Promise<T>, key: string, interval = 0) {
   return state?.key === key ? state : { key };
 }
 
-export default function CustomersTab() {
-  const [tab, go] = useState<Tab>("Overview");
+export function Opportunities({
+  open,
+}: {
+  open: (action: Opportunity) => void;
+}) {
+  const { data, error } = useData(
+    customers.opportunities,
+    "opportunities",
+    60000,
+  );
+  if (error) return <Notice error={error} />;
+  if (!data)
+    return (
+      <p role="status" className="text-sm text-slate-500">
+        Checking follow-ups…
+      </p>
+    );
+  const { due, amount, valued, people, replies, buyers, groups } = data;
+  const actions = [];
+  if (due)
+    actions.push({
+      key: "due" as const,
+      icon: Target,
+      title: due + " lead" + (due === 1 ? "" : "s") + " due for follow-up",
+      detail: valued
+        ? "₹" +
+          amount.toLocaleString("en-IN") +
+          " estimated across " +
+          valued +
+          " with a budget"
+        : "Review enquiries due today or overdue.",
+      button: "Review leads",
+    });
+  for (const key of ["recovery", "inactive"] as const) {
+    const group = groups[key];
+    if (!group?.eligible) continue;
+    const count = group.eligible;
+    actions.push({
+      key,
+      icon: key === "inactive" ? ShoppingBag : Megaphone,
+      title:
+        key === "inactive"
+          ? "Bring back " + count + " past buyer" + (count === 1 ? "" : "s")
+          : "Follow up with " +
+            count +
+            " potential buyer" +
+            (count === 1 ? "" : "s"),
+      detail:
+        (key === "inactive"
+          ? "Last purchase at least 60 days ago"
+          : "Open for 3+ days without a purchase") + " · Opted in to offers",
+      button: key === "inactive" ? "Create offer" : "Draft follow-up",
+    });
+  }
+  return (
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm">
+      <header className="flex items-center gap-2 px-5 py-4">
+        <Zap className="size-4 text-emerald-700" />
+        <h2 className="font-semibold">Sales opportunities</h2>
+      </header>
+      {actions.map(({ key, icon: Icon, title, detail, button }) => (
+        <button
+          key={key}
+          onClick={() => open(key)}
+          className="flex w-full flex-wrap items-center gap-3 border-t border-slate-100 px-5 py-4 text-left hover:bg-emerald-50/50"
+        >
+          <Icon className="size-5 text-emerald-700" />
+          <span className="min-w-40 flex-1">
+            <strong className="block text-sm">{title}</strong>
+            <span className="text-xs text-slate-600">{detail}</span>
+          </span>
+          <span className="flex items-center gap-1 text-sm font-semibold text-emerald-800">
+            {button}
+            <ArrowUpRight size={15} />
+          </span>
+        </button>
+      ))}
+      {!actions.length && (
+        <div className="px-5 pb-4 text-sm text-slate-600">
+          No follow-ups due. Quote and callback requests appear here
+          automatically.
+        </div>
+      )}
+      {Object.values(groups).some((g) => g.matched && !g.eligible) && (
+        <p className="px-5 pb-4 text-xs text-slate-600">
+          Some groups have no subscribers. Customers can send JOIN OFFERS on
+          WhatsApp to opt in.
+        </p>
+      )}
+      <div className="bg-slate-50 px-5 py-3 text-xs leading-5 text-slate-600">
+        Last 30 days · {people} people with enquiries · {replies} messaged again
+        on WhatsApp · {buyers} later purchased{" "}
+        {people > 0 && "(" + Math.round((100 * buyers) / people) + "%)"}
+      </div>
+    </section>
+  );
+}
+
+function suggestion(key: Opportunity, business: string): CampaignDraft | null {
+  if (key !== "recovery" && key !== "inactive") return null;
+  const back = key === "inactive";
+  return {
+    segment: key,
+    automatic: false,
+    enabled: true,
+    interest: "",
+    name: back ? "Welcome back" : "Enquiry follow-up",
+    message:
+      "Hi, it's " +
+      business +
+      "! " +
+      (back
+        ? "We’d love to see you again. Would you like to hear what’s new?"
+        : "Are you still interested in your recent enquiry? Reply here and we’ll help you choose the right option."),
+  };
+}
+export default function CustomersTab({
+  initial,
+  business,
+}: {
+  initial: Opportunity;
+  business: string;
+}) {
+  const [action, setAction] = useState(initial);
+  const target = (a: Opportunity): Tab =>
+    a === "overview" ? "Overview" : a === "due" ? "Leads" : "Campaigns";
+  const [tab, setTab] = useState<Tab>(target(initial));
+  function go(t: Tab) {
+    setAction("overview");
+    setTab(t);
+  }
+  function open(a: Opportunity) {
+    setAction(a);
+    setTab(target(a));
+  }
   const [filter, setFilter] = useState("all");
   function directory(value: string) {
     setFilter(value);
@@ -96,13 +234,20 @@ export default function CustomersTab() {
         ))}
       </nav>
       {tab === "Overview" ? (
-        <Overview directory={directory} go={go} />
+        <>
+          <Opportunities open={open} />
+          <Overview directory={directory} go={go} />
+        </>
       ) : tab === "Leads" ? (
-        <LeadsTab />
+        <LeadsTab due={action === "due"} />
       ) : tab === "All customers" ? (
         <Directory key={filter} initial={filter} />
       ) : (
-        <Campaigns key={tab} automatic={tab === "Automations"} />
+        <Campaigns
+          initial={suggestion(action, business)}
+          key={tab}
+          automatic={tab === "Automations"}
+        />
       )}
     </div>
   );
@@ -347,13 +492,19 @@ function Audience({
     </div>
   );
 }
-function Campaigns({ automatic }: { automatic: boolean }) {
+function Campaigns({
+  automatic,
+  initial,
+}: {
+  automatic: boolean;
+  initial: CampaignDraft | null;
+}) {
   const [rev, reload] = useState(0),
     [busy, lock] = useState(false),
     [error, fail] = useState(""),
     [done, notify] = useState("");
   const { data, error: loadError } = useData(customers.campaigns, String(rev));
-  const [draft, edit] = useState<CampaignDraft | null>(null),
+  const [draft, edit] = useState<CampaignDraft | null>(initial),
     [id, select] = useState<string>();
   function start(row?: SavedCampaign) {
     fail("");

@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { watchChats } from "@/lib/chatStream";
 import { bindDashboardSession, api, BACKEND_URL } from "@/lib/api";
-import type { Business, CatalogItem, DocumentInfo, ChatMessage, Order, Conversation, Message } from "@/lib/api";
+import type { Opportunity, Business, CatalogItem, DocumentInfo, ChatMessage, Order, Conversation, Message } from "@/lib/api";
 import { Loader2 } from "lucide-react";
 
 // Modular UI Components
@@ -35,7 +35,12 @@ export default function Dashboard() {
   const [theme, setTheme] = useState<"dark" | "light">("light");
 
   // Dashboard Stats & State
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, navigate] = useState<Tab>("overview");
+  const [opportunity, selectOpportunity] = useState<Opportunity>("overview");
+  function setTab(next: Tab) {
+    selectOpportunity("overview");
+    navigate(next);
+  }
   const [documents, setDocuments] = useState<DocumentInfo[]>([]);
   const [documentsPage, setDocumentsPage] = useState(1);
   const [documentsTotal, setDocumentsTotal] = useState(0);
@@ -643,6 +648,10 @@ export default function Dashboard() {
       <TabTransition tabKey={tab}>
         {tab === "overview" && (
           <OverviewTab
+            onOpportunity={(action) => {
+              selectOpportunity(action);
+              navigate("leads");
+            }}
             activeBusiness={activeBusiness}
             documents={documents}
             catalog={catalog}
@@ -733,7 +742,7 @@ export default function Dashboard() {
           />
         )}
         {tab === "calendar" && <CalendarTab businessId={activeBusiness.id} />}
-        {tab === "leads" && <CustomersTab />}
+        {tab === "leads" && <CustomersTab initial={opportunity} business={activeBusiness.name} />}
         {tab === "chats" && activeBusiness && (
           <ChatsTab
             businessId={activeBusiness.id}

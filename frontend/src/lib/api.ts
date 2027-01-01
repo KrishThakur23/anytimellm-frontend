@@ -664,7 +664,13 @@ export type CampaignDraft = {
   enabled: boolean;
 };
 export type SavedCampaign = CampaignDraft & { id: string };
+export type Opportunity = "due" | "inactive" | "recovery" | "overview";
 export const customers = {
+  opportunities: () => request<{
+    due: number; valued: number; amount: number;
+    people: number; replies: number; buyers: number;
+    groups: Partial<Record<"inactive" | "recovery", {matched:number; eligible:number}>>;
+  }>("GET", "/api/customers/opportunities"),
   overview: () =>
     request<{
       total: number;
